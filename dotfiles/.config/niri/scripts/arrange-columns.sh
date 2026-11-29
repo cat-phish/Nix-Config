@@ -3,7 +3,7 @@
 # regardless of which app finished loading first.
 #
 # Usage: arrange-columns.sh <workspace-name> <app-id> [<app-id> ...]
-#   app-ids are exact matches, listed left-to-right.
+#   app-ids are exact, case-insensitive matches (Emacs reports "emacs"), listed left-to-right.
 # Waits up to $ARRANGE_TIMEOUT seconds (default 90) for every window to appear,
 # then arranges whatever is there and gives focus back to where it was.
 set -uo pipefail
@@ -17,7 +17,7 @@ ws_id() { niri msg --json workspaces | jq -r --arg n "$ws_name" '.[] | select(.n
 # Print the window id for an app-id on the target workspace (first one found).
 win_id() {
     niri msg --json windows | jq -r --arg a "$1" --argjson w "$2" \
-        '[.[] | select(.app_id == $a and .workspace_id == $w)] | sort_by(.id) | .[0].id // empty'
+        '[.[] | select((.app_id // "" | ascii_downcase) == ($a | ascii_downcase) and .workspace_id == $w)] | sort_by(.id) | .[0].id // empty'
 }
 
 deadline=$((SECONDS + timeout))

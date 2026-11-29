@@ -1,0 +1,15 @@
+# niri workspaces
+
+## Startup column order
+
+`dotfiles/.config/niri/scripts/arrange-columns.sh <workspace> <app-id>...` waits for the listed
+apps to open on a named workspace and moves them into that left-to-right order, since startup
+apps finish loading in random order. Each host's `*-config.kdl` calls it for the `org-mode`
+workspace:
+
+- desktop: Emacs (org mode), then FUTO Notes. Dux Calendar has its own `calendar` workspace.
+- laptop: FUTO Notes, Emacs, Dux Calendar.
+
+App-ids are matched case-insensitively. Emacs's app-id is `emacs` (lowercase), and the configs
+pass `Emacs`, so with exact matching the script never found the Emacs window and Emacs was left
+wherever it happened to open, usually to the right of FUTO Notes.
