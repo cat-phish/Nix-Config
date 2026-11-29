@@ -163,6 +163,13 @@ window-rule {
 }
 // Open Steam maximized
 window-rule {
+    // win-vm (sdl-freerdp) opens as a fixed-size floating window; tile it as a
+    // maximized column instead (+dynamic-resolution resizes the Windows desktop).
+    match title="^FreeRDP: "
+    open-floating false
+    open-maximized true
+}
+window-rule {
     match app-id="^steam$"
     open-maximized true
 }

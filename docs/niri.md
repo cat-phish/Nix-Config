@@ -13,3 +13,7 @@ workspace:
 App-ids are matched case-insensitively. Emacs's app-id is `emacs` (lowercase), and the configs
 pass `Emacs`, so with exact matching the script never found the Emacs window and Emacs was left
 wherever it happened to open, usually to the right of FUTO Notes.
+
+## Window rules
+
+- FreeRDP (`win-vm`): titles starting with `FreeRDP: ` open tiled and maximized instead of as a fixed-size floating window, so the Windows VM fills a normal column. See `docs/remote-desktop.md`.

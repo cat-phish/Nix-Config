@@ -18,7 +18,7 @@
       share="${cfg.shareDir}"
       mkdir -p "$share"
       exec sdl-freerdp "/v:$host" "/u:$user" /cert:tofu \
-        +dynamic-resolution +clipboard /gfx /sound \
+        +dynamic-resolution +clipboard -gfx /sound \
         "/drive:shared,$share" "$@"
     '';
   };
