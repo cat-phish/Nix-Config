@@ -16,6 +16,7 @@
     ./utilities.nix
     ./app-wine.nix
     ./dev-msvc-wine.nix
+    ./app-remote-desktop.nix
     ./app-foobar2000-wine-dependencies.nix
     ./app-syncthing.nix
     ./app-numen.nix
