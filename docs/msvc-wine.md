@@ -12,7 +12,7 @@ The Visual Studio 2026 installer doesn't run under Wine (CrossOver rates it "Wil
 msvc-wine-setup              # first install or update; prompts to accept Microsoft's license
 msvc-wine-setup --major 17   # extra args go to vsdownload.py (here: VS 2022 toolset)
 msvc-shell                   # subshell with cl/link/... on PATH (MSVC_ARCH=x86|arm64 for others)
-msvc-shell cl /?             # or run one command
+msvc-shell cl '/?'           # or run one command (quote /? in zsh, it's a glob)
 
 CC=cl CXX=cl cmake -G Ninja -B build && cmake --build build
 ```
