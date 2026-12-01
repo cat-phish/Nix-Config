@@ -80,8 +80,9 @@ workspace "music" {
   open-on-output "HDMI-A-1"
 }
 
-// Fix column order on the org-mode workspace once its apps have loaded (any order).
-spawn-sh-at-startup "~/.config/niri/scripts/arrange-columns.sh org-mode Emacs futo-notes-tauri"
+// Fix column order on the org-mode and terminal workspaces once their apps have loaded (any order).
+// Run one after the other: the script moves windows by focusing them, so two at once would race.
+spawn-sh-at-startup "~/.config/niri/scripts/arrange-columns.sh org-mode Emacs futo-notes-tauri; ~/.config/niri/scripts/arrange-columns.sh terminal herdr-app kitty"
 
 // Named Workspace Rules
 // main monitor
@@ -93,6 +94,12 @@ window-rule {
 }
 window-rule {
   match at-startup=true app-id=r#"kitty$"#
+  open-on-workspace "terminal"
+  open-maximized true
+  open-focused false
+}
+window-rule {
+  match at-startup=true app-id=r#"^herdr-app$"#
   open-on-workspace "terminal"
   open-maximized true
   open-focused false

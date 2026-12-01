@@ -15,6 +15,7 @@ spawn-sh-at-startup "nm-online -q -t 120; discord --enable-logging=stderr > ~/.c
 spawn-at-startup "konversation"
 spawn-at-startup "firefox"
 spawn-at-startup "kitty"
+spawn-at-startup "herdr-app"
 // spawn-at-startup "syncthingtray --wait"
 spawn-sh-at-startup "syncthingtray --wait"
 spawn-sh-at-startup "~/.apps/appimages/futo-notes"
