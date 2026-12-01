@@ -11,16 +11,18 @@ Everything is in `modules/home/app-dictation.nix`, imported by `modules/home/com
 | Start | Stop and type |
 |---|---|
 | **hold F9** | let go (push-to-talk) |
-| **Mod+D** | a 2 s pause, or **Mod+D** |
-| say **"dictate"** (numen running), wait for the panel | a 2 s pause, or say **"stop dictating"** |
+| **Mod+D** | a 4 s pause, or **Mod+D** |
+| say **"dictate"** (numen running), wait for the panel | a 4 s pause, or say **"stop dictating"** |
 
 Any start works with any stop. A beep plays at start and stop, and a waveform panel shows at
 the bottom of the screen while recording. The text is typed about half a second after you stop.
 A recording stops by itself after 10 minutes and types what it has. Filler words (uh, um...)
 are dropped, and recordings with no speech (an accidental F9 tap) are thrown away.
 
-The 2 s pause stop only applies to recordings started with Mod+D or by voice
+The 4 s pause stop only applies to recordings started with Mod+D or by voice
 (`external_trigger_silence_timeout_secs`); push-to-talk records until you let go.
+It was 2 s, which cut recordings off at ordinary pauses between sentences on both machines
+(worse on the laptop, where the -15 dBFS threshold below counts quieter words as silence).
 
 While Voxtype records, numen listens only for "stop dictating", so your words aren't run as
 commands. Afterwards it goes back to whatever mode it was in (awake or asleep). "Stop dictating"

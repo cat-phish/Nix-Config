@@ -2,6 +2,12 @@
 
 herdr-app (the GUI for herdr, from `herdr-desktop` in `modules/home/dev-environment.nix`) keeps its keybindings in `~/.config/herdr-app/keys.json`. That file is tracked at `dotfiles/.config/herdr-app/keys.json` and linked out of store (`mkOutOfStoreSymlink`), so edits made in the app land in the repo and get committed by the update scripts.
 
+## Theme and settings
+
+`settings.json` and `themes/` are tracked next to `keys.json` (`dotfiles/.config/herdr-app/`) and linked out of store the same way, so every machine gets the same look. Before this, only `keys.json` was synced, so the laptop never had the desktop's blue theme.
+
+The theme is set by `"theme": "screenofdeath"` in `settings.json` (the blue theme in `themes/screenofdeath.json`). Picking a theme in the app's theme menu is stored per machine in `layouts/.state/main.json`, which herdr-app says not to edit and which isn't synced. Such a pick overrides `settings.json` on that machine only. To change the theme everywhere, change `settings.json` and commit it. To add a theme, drop a file in `themes/`.
+
 ## Keybindings
 
 Custom bindings in the `global` section:
@@ -27,7 +33,7 @@ These were chosen for the following reasons:
 
 ## Caveats
 
-- If herdr-app ever replaces the file instead of writing through the link (for example after the `ctrl-alt-shift-escape` reset, which moves `keys.json` aside), `~/.config/herdr-app/keys.json` becomes a plain file. Check with `ls -l`. Copy any changes you want to keep into the repo copy, delete the plain file, then run `home-manager switch` to restore the link.
+- If herdr-app ever replaces a linked file (`keys.json`, `settings.json`) instead of writing through the link (for example after the `ctrl-alt-shift-escape` reset, which moves `keys.json` aside), that file in `~/.config/herdr-app/` becomes a plain file. Check with `ls -l`. Copy any changes you want to keep into the repo copy, delete the plain file, then run `home-manager switch` to restore the link.
 - An invalid file is rejected and the reason is written to `~/.config/herdr-app/keys.error`.
 
 ## Voice control

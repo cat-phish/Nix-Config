@@ -84,7 +84,7 @@ let
       };
       # Only `voxtype record start` (Mod+D, numen): stop after a pause.
       # Push-to-talk ignores it.
-      external_trigger_silence_timeout_secs = 2.0;
+      external_trigger_silence_timeout_secs = 4.0; # 2 s cut off normal pauses
       # Peak level that counts as speech; per host, see my.dictation below.
       external_trigger_speech_threshold_dbfs = config.my.dictation.speechThresholdDbfs;
     };

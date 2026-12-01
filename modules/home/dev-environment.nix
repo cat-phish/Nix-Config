@@ -175,6 +175,14 @@ in {
     ".config/herdr-app/keys.json".source =
       config.lib.file.mkOutOfStoreSymlink
       "${config.home.homeDirectory}/.nix/dotfiles/.config/herdr-app/keys.json";
+    # Look: settings.json picks the theme (screenofdeath, from themes/) so
+    # every machine shows the same one.
+    ".config/herdr-app/settings.json".source =
+      config.lib.file.mkOutOfStoreSymlink
+      "${config.home.homeDirectory}/.nix/dotfiles/.config/herdr-app/settings.json";
+    ".config/herdr-app/themes".source =
+      config.lib.file.mkOutOfStoreSymlink
+      "${config.home.homeDirectory}/.nix/dotfiles/.config/herdr-app/themes";
     ".clang-format" = {
       source = ../../dotfiles/.clang-format;
     };
