@@ -73,7 +73,8 @@ until something gets cut off, then step back. Put the value in the host file, e.
 99 is the maximum (higher values are capped). TV or radio speech counts as voice, so it
 mostly gets through even at 99; the threshold mainly removes non-speech noise.
 
-Tuned so far: **fedora-laptop 99** (dictation and numen fine with the TV on).
+Tuned so far: **fedora-laptop 99** (dictation and numen fine with the TV on), **fedora-desktop
+99**.
 
 If the dictation auto-stop still cuts off or never stops at a good VAD value, adjust
 `my.dictation.speechThresholdDbfs` (`docs/dictation.md`).

@@ -14,6 +14,10 @@
   my.niri.deviceConfig = ../dotfiles/.config/niri/desktop-config.kdl;
   # my.niri.dmsSettings = "desktop-settings.json"; # see backlog.md
 
+  # Strictest RNNoise voice gate (max 99); tested with dictation and numen.
+  # docs/noise-filter.md
+  my.noiseFilter.vadThreshold = 99;
+
   home.packages = with pkgs; [
     dotool
     chromaprint
