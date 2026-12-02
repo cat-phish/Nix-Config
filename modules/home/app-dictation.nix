@@ -84,7 +84,7 @@ let
       };
       # Only `voxtype record start` (Mod+D, numen): stop after a pause.
       # Push-to-talk ignores it.
-      external_trigger_silence_timeout_secs = 4.0; # 2 s cut off normal pauses
+      external_trigger_silence_timeout_secs = 2.0;
       # Peak level that counts as speech; per host, see my.dictation below.
       external_trigger_speech_threshold_dbfs = config.my.dictation.speechThresholdDbfs;
     };
@@ -126,8 +126,8 @@ let
 in {
   # Voxtype's default (-20) is louder than the desktop mic, so recordings
   # always stopped after 2 s. Desktop noise floor is about -53, room noise up
-  # to -34. A host whose mic is noisier (fedora-laptop) raises it, or its
-  # recordings never stop by themselves.
+  # to -34 (raw mic; the RNNoise filter in noise-filter.nix now mutes most of
+  # it). Raise it on a host whose recordings never stop by themselves.
   options.my.dictation.speechThresholdDbfs = lib.mkOption {
     type = lib.types.float;
     default = -38.0;
@@ -153,7 +153,7 @@ in {
     Unit = {
       Description = "Voxtype dictation daemon";
       PartOf = ["graphical-session.target"];
-      After = ["graphical-session.target" "pipewire-pulse.service"];
+      After = ["graphical-session.target" "pipewire-pulse.service" "noise-filter.service"];
       X-Restart-Triggers = ["${voxtypeConfig}"];
     };
     Service = {
@@ -162,8 +162,10 @@ in {
       ExecStart = "${voxtype}/bin/voxtype daemon";
       # Fedora: Nix alsa-lib can't find dnf's PipeWire ALSA plugin ("Cannot open
       # shared library libasound_module_pcm_pipewire.so"), so no mic.
+      # Records from the RNNoise-filtered mic (noise-filter.nix).
       Environment =
         ["VOXTYPE_OSD_QML_PATH=${voxtype.src}/quickshell"]
+        ++ config.my.noiseFilter.serviceEnv
         ++ lib.optional (!isNixos) "ALSA_PLUGIN_DIR=${pkgs.pipewire}/lib/alsa-lib";
       Restart = "on-failure";
       RestartSec = 3;

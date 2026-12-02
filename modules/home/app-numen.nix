@@ -1,7 +1,9 @@
 # Numen voice control, sleep mode and tray icon. User guide: docs/numen.md
 # Dictation is Voxtype, in app-dictation.nix (docs/dictation.md).
 {
+  config,
   lib,
+  isNixos,
   pkgs,
   inputs,
   ...
@@ -178,7 +180,7 @@ in {
       Unit = {
         Description = "Numen voice control";
         PartOf = ["graphical-session.target"];
-        After = ["graphical-session.target" "pipewire-pulse.service"];
+        After = ["graphical-session.target" "pipewire-pulse.service" "noise-filter.service"];
       };
       Service = {
         # Matched (and ignored) phrases: tail -f $XDG_RUNTIME_DIR/numen-phrases.log
@@ -188,7 +190,13 @@ in {
         # forced onto a short command like "up" or "say" scores low); every
         # score is in the phrase log as "(score ...)". 0 = off. See
         # docs/numen.md (pkgs/numen-unk.patch).
-        Environment = ["NUMEN_MIN_CONFIDENCE=${toString minConfidence}"];
+        # Records from the RNNoise-filtered mic (noise-filter.nix). On Fedora,
+        # Nix alsa-lib needs ALSA_PLUGIN_DIR to load the PipeWire ALSA plugin
+        # (as for Voxtype), or PIPEWIRE_NODE isn't used.
+        Environment =
+          ["NUMEN_MIN_CONFIDENCE=${toString minConfidence}"]
+          ++ config.my.noiseFilter.serviceEnv
+          ++ lib.optional (!isNixos) "ALSA_PLUGIN_DIR=${pkgs.pipewire}/lib/alsa-lib";
         Restart = "on-failure";
         RestartSec = 2;
         # On SIGTERM numen often hangs freeing the Vosk recognizer, which held

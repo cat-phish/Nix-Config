@@ -188,3 +188,10 @@ Then `home-manager switch --flake ~/.nix#jordan@<host>` and log out and back in 
 - **Ghost "the" typed:** a transcribe phrase ("say"...) was triggered by noise. The filler
   filter should stop it typing anything; if another word gets through, find it in the phrase
   log and add it to the filter in `pkgs/numen.nix`.
+
+## Noise filter
+
+numen records from the RNNoise-filtered mic (`PIPEWIRE_NODE=noise_filtered_mic` on the
+service), so background noise is removed before Vosk hears it. On Fedora the service also sets
+`ALSA_PLUGIN_DIR`, so Nix alsa-lib can load the PipeWire ALSA plugin. Strictness and tuning:
+`docs/noise-filter.md`.

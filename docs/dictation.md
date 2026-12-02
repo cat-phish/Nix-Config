@@ -11,18 +11,20 @@ Everything is in `modules/home/app-dictation.nix`, imported by `modules/home/com
 | Start | Stop and type |
 |---|---|
 | **hold F9** | let go (push-to-talk) |
-| **Mod+D** | a 4 s pause, or **Mod+D** |
-| say **"dictate"** (numen running), wait for the panel | a 4 s pause, or say **"stop dictating"** |
+| **Mod+D** | a 2 s pause, or **Mod+D** |
+| say **"dictate"** (numen running), wait for the panel | a 2 s pause, or say **"stop dictating"** |
 
 Any start works with any stop. A beep plays at start and stop, and a waveform panel shows at
 the bottom of the screen while recording. The text is typed about half a second after you stop.
 A recording stops by itself after 10 minutes and types what it has. Filler words (uh, um...)
 are dropped, and recordings with no speech (an accidental F9 tap) are thrown away.
 
-The 4 s pause stop only applies to recordings started with Mod+D or by voice
+The 2 s pause stop only applies to recordings started with Mod+D or by voice
 (`external_trigger_silence_timeout_secs`); push-to-talk records until you let go.
-It was 2 s, which cut recordings off at ordinary pauses between sentences on both machines
-(worse on the laptop, where the -15 dBFS threshold below counts quieter words as silence).
+For a while it was 4 s, because on the laptop the -15 dBFS threshold (needed to get above its
+mic's noise) counted quieter words as silence and cut recordings off. Voxtype now records from
+the RNNoise-filtered mic (`docs/noise-filter.md`), so the laptop uses the normal threshold
+and the timeout is back to 2 s.
 
 While Voxtype records, numen listens only for "stop dictating", so your words aren't run as
 commands. Afterwards it goes back to whatever mode it was in (awake or asleep). "Stop dictating"
@@ -50,6 +52,8 @@ journalctl --user -fu voxtype
 
 ## How it fits together
 
+- **Noise filter.** The `voxtype` service records from the RNNoise-filtered mic
+  (`PIPEWIRE_NODE=noise_filtered_mic`, see `docs/noise-filter.md`).
 - **`voxtype` user service.** Started at login. It keeps the model loaded, so there's no wait
   at start.
 - **Push-to-talk.** Voxtype's own evdev hotkey (`hotkey.key = "F9"`), which needs the
@@ -110,12 +114,15 @@ this repo. The old code is in git history (removed in the commit that added this
   `hosts/<host>-home.nix`. The threshold has to sit above that mic's room noise and below speech:
   - **Default -38** (desktop). Voxtype's own default, -20, was louder than the desktop mic, so
     every recording stopped after 2 s. Desktop noise floor is about -53, room noise up to -34.
-  - **fedora-laptop -15.** The X1 Carbon's digital mic runs a DSP compressor
+  - **fedora-laptop: default.** It used -15: the X1 Carbon's digital mic runs a DSP compressor
     (`Dmic0 Capture DRC`, on), which lifts a quiet room to 100 ms peaks of -28 median and
-    -20 max (RMS -35). That was above -38, so recordings never stopped by themselves.
+    -20 max (RMS -35), above -38, so recordings never stopped by themselves. Voxtype now
+    records from the RNNoise-filtered mic (`docs/noise-filter.md`), which mutes that noise.
+    If it still never stops, raise `my.noiseFilter.vadThreshold` first.
 
-  To measure a mic, stay quiet for 5 s with
-  `pw-record --rate 16000 --channels 1 --format s16 /tmp/noise.wav` and look at the peak levels.
+  To measure what Voxtype hears, stay quiet for 5 s with
+  `pw-record --target noise_filtered_mic --rate 16000 --channels 1 --format s16 /tmp/noise.wav`
+  and look at the peak levels.
   Pick a threshold a few dB above the loudest noise.
 - **Nothing happens on Mod+D.** Run `systemctl --user status voxtype` and check the log.
   "Failed to start audio" means the ALSA plugin fix above is missing.

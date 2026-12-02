@@ -20,6 +20,7 @@
     ./app-syncthing.nix
     ./app-numen.nix
     ./app-dictation.nix # Voxtype dictation (docs/dictation.md)
+    ./noise-filter.nix # RNNoise mic for numen/Voxtype (docs/noise-filter.md)
     ./app-tailscale.nix # Fedora only (guarded inside)
     ./fedora-dnf.nix # dnf packages for the Fedora hosts (docs/dnf.md)
   ];
