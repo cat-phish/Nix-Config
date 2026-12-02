@@ -10,6 +10,10 @@
   my.niri.deviceConfig = ../dotfiles/.config/niri/laptop-config.kdl;
   my.niri.dmsSettings = "laptop-settings.json";
 
+  # Strictest RNNoise voice gate (max 99); tested with dictation and numen, TV on.
+  # docs/noise-filter.md
+  my.noiseFilter.vadThreshold = 99;
+
   # Fingerprint sudo (init.sh adds pam_fprintd to /etc/pam.d/sudo)
   my.fedora.dnf.packages = ["fprintd" "fprintd-pam"];
 

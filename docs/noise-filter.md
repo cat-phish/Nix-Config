@@ -31,6 +31,13 @@ threshold and the timeout is back to 2 s (see `docs/dictation.md`).
   the default mic, so voice input still works, unfiltered.
 - On Fedora, numen also gets `ALSA_PLUGIN_DIR` (as Voxtype already did), so Nix alsa-lib can
   load the PipeWire ALSA plugin and honours `PIPEWIRE_NODE`.
+- The RNNoise controls (VAD threshold etc.) are params of the capture node
+  (`noise_filter.capture`), not of `noise_filtered_mic`; `noise-filter-vad` reads and sets them
+  there.
+- The service is wanted by `pipewire.service`, so it starts with PipeWire at login. A
+  `home-manager switch` doesn't start it in an already running session the first time: run
+  `systemctl --user start noise-filter`, then `systemctl --user restart voxtype` (and numen if
+  it's on).
 - The filtered source is **not** made the default mic. Its input follows the default mic, so
   making it the default would feed it into itself. Other apps can pick "Noise-filtered mic"
   themselves (e.g. in pavucontrol or an app's audio settings).
@@ -62,6 +69,11 @@ For each value: dictate a few sentences quietly with Mod+D and pauses between th
 few short numen commands with background noise (fan, music, typing). Go up in steps of about 10
 until something gets cut off, then step back. Put the value in the host file, e.g.
 `my.noiseFilter.vadThreshold = 70;`.
+
+99 is the maximum (higher values are capped). TV or radio speech counts as voice, so it
+mostly gets through even at 99; the threshold mainly removes non-speech noise.
+
+Tuned so far: **fedora-laptop 99** (dictation and numen fine with the TV on).
 
 If the dictation auto-stop still cuts off or never stops at a good VAD value, adjust
 `my.dictation.speechThresholdDbfs` (`docs/dictation.md`).

@@ -65,7 +65,8 @@ let
     name = "noise-filter-vad";
     runtimeInputs = [pkgs.pipewire pkgs.jq];
     text = ''
-      id=$(pw-dump | jq -r '.[] | select(.info.props."node.name" == "${cfg.nodeName}") | .id')
+      # The RNNoise controls live on the filter's capture node, not the source.
+      id=$(pw-dump | jq -r '.[] | select(.info.props."node.name" == "noise_filter.capture") | .id')
       if [ -z "$id" ]; then
         echo "noise filter not running (systemctl --user status noise-filter)" >&2
         exit 1
