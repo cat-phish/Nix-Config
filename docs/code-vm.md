@@ -458,6 +458,13 @@ Proxmox VM):
 - **herdr core isn't running.** It's started at boot by the `herdr-core` user unit for `agent`
   (`modules/nixos/agent-tools.nix`). Check it with `ssh code systemctl --user status herdr-core`
   and `journalctl --user -u herdr-core`.
+- **herdr-app says `tab.new failed: cannot start a terminal`.** The core spawns new terminals
+  with its own environment and runs for days. Its unit used to get NixOS's default PATH of
+  pinned `/nix/store` paths from the boot generation. After a deploy plus GC deleted those paths,
+  existing tabs kept working but new ones failed. The unit now sets a generation-independent
+  `PATH` (`/run/wrappers/bin`, the `agent` profile, `/run/current-system/sw/bin`) and `SHELL`.
+  If it happens anyway, run `ssh code systemctl --user restart herdr-core` (this closes open
+  terminals).
 - **The VM can't resolve DNS, or gets no IP.** The `agent-isolated` security group must allow
   DHCP to the gateway and DNS to both Pi-holes before its LAN drop rule. Check the rule order
   and the Pi-hole IPs in the group.

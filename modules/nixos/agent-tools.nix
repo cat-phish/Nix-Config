@@ -1,6 +1,7 @@
 # Agent tooling for the `code` VM (code.vm.lan). This is the swappable layer: changing which agent CLI
 # or multiplexer the VM runs should only mean editing this file.
 {
+  lib,
   pkgs,
   inputs,
   ...
@@ -57,6 +58,14 @@ in {
     unitConfig.ConditionUser = "agent";
     wantedBy = ["default.target"];
     after = ["network-online.target"];
+    # The core runs for days and spawns every new terminal with its own environment. NixOS's
+    # default unit PATH is pinned /nix/store paths from the boot generation; once a deploy and
+    # GC delete those, new tabs fail with "cannot start a terminal". Use generation-independent
+    # paths instead.
+    environment = {
+      PATH = lib.mkForce "/run/wrappers/bin:/etc/profiles/per-user/agent/bin:/run/current-system/sw/bin";
+      SHELL = "/run/current-system/sw/bin/zsh";
+    };
     serviceConfig = {
       # `hc server start` launches the core and returns; the core stays in this unit's cgroup.
       Type = "oneshot";
