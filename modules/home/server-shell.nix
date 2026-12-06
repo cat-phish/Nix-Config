@@ -33,6 +33,11 @@
   programs.git = {
     enable = true;
     settings.init.defaultBranch = "master";
+    # HM's ~/.config/git/config is a read-only store link, so `git config --global` fails.
+    # This writable, untracked file takes per-machine overrides instead
+    # (`git config -f ~/.config/git/local.gitconfig ...`). The default identity comes from
+    # /etc/gitconfig (hosts/code-configuration.nix); a missing include is ignored by git.
+    includes = [{path = "~/.config/git/local.gitconfig";}];
   };
 
   home.file = {

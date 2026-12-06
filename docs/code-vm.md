@@ -45,7 +45,7 @@ security group), where the guest can't turn it off, so the guest nftables block 
 | **Access** | SSH with keys only, over Tailscale (and over the LAN) |
 | **Users** | `admin`: admin and deploys (wheel, passwordless sudo). `agent`: runs the agents (no sudo) |
 | **Isolation** | The Proxmox firewall (`agent-isolated` security group) stops it opening connections to your LAN; Tailscale ACLs stop it from reaching tailnet devices |
-| **Tools** | claude-code, codex, opencode, antigravity (`agy`), git, gh, gitleaks, node 22, python 3 + uv, rootless Docker + compose, ripgrep, fd, jq, tmux, your nvim/zsh setup, herdr-core (`hc`) |
+| **Tools** | claude-code, codex, opencode, antigravity (`agy`), git, gh, gitleaks, pre-commit, node 22 + pnpm, python 3 + uv, rootless Docker + compose, ripgrep, fd, jq, tmux, your nvim/zsh setup, herdr-core (`hc`) |
 
 **What isolation means here:** agents run in a separate VM as an unprivileged user. They
 have none of your SSH keys, the sops age key, a `~/.nix` checkout with push rights, or
@@ -363,7 +363,18 @@ As `agent` (`ssh code`):
 - **Git identity:** set declaratively in `hosts/code-configuration.nix` (`programs.git.config`,
   written to `/etc/gitconfig`): `cat-phish` / `134035929+cat-phish@users.noreply.github.com`,
   so commits made on the VM show up under the GitHub account without exposing a real email.
-  Override per user with `git config --global` or per repo with `git config` if needed.
+  `~/.config/git/config` is Home Manager-managed and read-only, so `git config --global`
+  fails; per-user overrides go in the untracked `~/.config/git/local.gitconfig`, which
+  `modules/home/server-shell.nix` includes:
+  `git config -f ~/.config/git/local.gitconfig user.email <other>`. Per repo, plain `git config`.
+- **Nightly research brief:** `wf-daily-brief.{service,timer}` (user units for `agent`, in
+  `modules/nixos/agent-tools.nix`) run `wf brief --run` from `~/code` at 04:00, retrying at
+  05:00, with Claude/sonnet, 12 turns max, 10 min timeout. The script skips the run (no tokens)
+  if nothing changed since last time or code was edited in the last 45 minutes. The service is
+  skipped until `wf sync-global` (in `~/code/dev-workflow`) has installed `~/.local/bin/wf`.
+  Override the `WF_BRIEF_*` variables in `~/.config/wf-daily-brief.env`. If you copied the
+  units from `dev-workflow/deploy/` into `~/.config/systemd/user/` by hand, delete them so the
+  NixOS ones take over. Check with `systemctl --user list-timers wf-daily-brief.timer`.
 
 ## Step 10: Verify the isolation
 

@@ -41,6 +41,8 @@ in {
     gitleaks # repos' pre-commit hooks (barista-assistant, ~/.nix) refuse to commit without it
     jq
     nodejs_22
+    pnpm # corepack can't enable it here: node's bin dir is in the read-only store
+    pre-commit # repos' pre-commit hooks
     python3
     uv
     ripgrep
@@ -73,6 +75,48 @@ in {
       ExecStart = "${pkgs.herdr-core}/bin/hc server start";
       ExecStop = "${pkgs.herdr-core}/bin/hc server stop";
       TimeoutStartSec = 60;
+    };
+  };
+
+  # Bounded nightly cross-repo research brief from ~/code/dev-workflow (`wf brief --run`,
+  # Claude/sonnet). Runs at 04:00 with a 05:00 retry; the script itself exits without
+  # spending tokens if nothing changed since the last run or code was edited in the last
+  # 45 minutes. `wf` is installed into ~/.local/bin by `wf sync-global`; until then the unit
+  # is skipped instead of failing. Linger is on, so it fires while logged out.
+  # Overrides go in ~/.config/wf-daily-brief.env (optional).
+  systemd.user.services.wf-daily-brief = {
+    description = "Bounded nightly cross-repo research brief (wf brief)";
+    unitConfig = {
+      ConditionUser = "agent";
+      ConditionPathExists = "%h/.local/bin/wf";
+    };
+    after = ["network-online.target"];
+    wants = ["network-online.target"];
+    path = with pkgs; [claude-code git python3];
+    environment = {
+      WF_BRIEF_HARNESS = "claude";
+      WF_BRIEF_MODEL = "sonnet";
+      WF_BRIEF_MAX_TURNS = "12";
+      WF_BRIEF_IDLE_MINUTES = "45";
+      WF_BRIEF_TIMEOUT_MINUTES = "10";
+    };
+    serviceConfig = {
+      Type = "oneshot";
+      WorkingDirectory = "%h/code";
+      EnvironmentFile = "-%h/.config/wf-daily-brief.env";
+      ExecStart = "%h/.local/bin/wf brief --run";
+      Nice = 10;
+    };
+  };
+
+  systemd.user.timers.wf-daily-brief = {
+    description = "Run bounded nightly research brief at 04:00 (05:00 retry)";
+    unitConfig.ConditionUser = "agent";
+    wantedBy = ["timers.target"];
+    timerConfig = {
+      OnCalendar = "*-*-* 04,05:00:00";
+      RandomizedDelaySec = "2m";
+      Persistent = false;
     };
   };
 }
