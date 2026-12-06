@@ -50,6 +50,17 @@ in {
     linger = true;
   };
 
+  # Default git identity for every repo on the VM (system-wide /etc/gitconfig), so agent
+  # commits are attributed to the GitHub account via its noreply address. A user's
+  # ~/.gitconfig or a repo's .git/config still overrides it.
+  programs.git = {
+    enable = true;
+    config.user = {
+      name = "cat-phish";
+      email = "134035929+cat-phish@users.noreply.github.com";
+    };
+  };
+
   # In hosts/code-configuration.nix
   virtualisation.docker.rootless = {
     enable = true;

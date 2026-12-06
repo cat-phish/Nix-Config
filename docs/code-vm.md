@@ -360,8 +360,10 @@ As `agent` (`ssh code`):
   and clone with `git clone git@github-<repo>:cat-phish/<repo>.git`.
 - **GitHub, several repos:** a **fine-grained** personal access token limited to those repos.
   Run `gh auth login` and paste the token.
-- **Git identity:**
-  `git config --global user.name "code"` and `git config --global user.email <your-noreply>`.
+- **Git identity:** set declaratively in `hosts/code-configuration.nix` (`programs.git.config`,
+  written to `/etc/gitconfig`): `cat-phish` / `134035929+cat-phish@users.noreply.github.com`,
+  so commits made on the VM show up under the GitHub account without exposing a real email.
+  Override per user with `git config --global` or per repo with `git config` if needed.
 
 ## Step 10: Verify the isolation
 
