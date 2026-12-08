@@ -158,7 +158,10 @@ window-rule {
 window-rule {
     match app-id="^dev-dashboard$"
     open-on-workspace "org-mode"
+    open-floating false
     open-maximized true
+    open-maximized-to-edges false
+    open-fullscreen false
 }
 // Open the Firefox picture-in-picture player as floating by default.
 window-rule {

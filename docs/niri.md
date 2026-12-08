@@ -10,12 +10,14 @@ workspace:
 - Desktop: Emacs (org mode), Dev Dashboard, then FUTO Notes. Dux Calendar has its own `calendar` workspace.
 - Laptop: Emacs (org mode), Dev Dashboard, FUTO Notes, then Dux Calendar.
 
-Dev Dashboard starts at login in Firefox kiosk mode. The startup command and the Vicinae
-**Dev Dashboard** entry share the launcher in `modules/home/desktop-niri.nix`. It opens the
-dashboard's Tailscale URL and uses a persistent profile at
-`${XDG_DATA_HOME:-$HOME/.local/share}/firefox/dev-dashboard` so the kiosk can run alongside the
-regular Firefox session. Its dedicated `dev-dashboard` app ID lets niri place and order it
-even while the page is loading, and lets the launcher focus the existing window.
+Dev Dashboard starts at login in Chromium app mode, which hides the tabs and address bar.
+niri opens it as a maximized column on `org-mode` so the DMS panel and normal gaps stay
+visible. The startup command and the Vicinae **Dev Dashboard** entry share the launcher in
+`modules/home/desktop-niri.nix`. Its dedicated `dev-dashboard` app ID lets niri place and
+order it while the page is loading, and lets the launcher focus the existing window.
+The dashboard stores its session in a dedicated Chromium profile at
+`${XDG_DATA_HOME:-$HOME/.local/share}/chromium/dev-dashboard`. If you were signed in through
+the old Firefox kiosk profile, you may need to sign in again on first launch.
 
 The same script puts herdr-app left of kitty on the `terminal` workspace (both hosts). herdr-app is
 started by `spawn-at-startup "herdr-app"` in the shared `config.kdl` and sent to `terminal`

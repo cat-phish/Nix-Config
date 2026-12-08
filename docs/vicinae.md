@@ -6,8 +6,8 @@ Vicinae is the app launcher (Mod+Space), clipboard history (Mod+Y) and emoji pic
 Vicinae settings are in `modules/home/app-vicinae.nix`, imported by `modules/home/desktop-niri.nix`
 on every niri host. Keybinds are in `dotfiles/.config/niri/config.kdl`.
 
-Press Mod+Space and search for **Dev Dashboard** to open the Firefox kiosk on the `org-mode`
-workspace or focus it if it's already running.
+Press Mod+Space and search for **Dev Dashboard** to open it as a maximized app window on
+the `org-mode` workspace or focus it if it's already running.
 
 ## Contents
 

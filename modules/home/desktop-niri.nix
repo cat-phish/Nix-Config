@@ -12,13 +12,12 @@
       exit 0
     fi
 
-    profile="''${XDG_DATA_HOME:-$HOME/.local/share}/firefox/dev-dashboard"
-    mkdir -p "$profile" || exit 1
+    profile="''${XDG_DATA_HOME:-$HOME/.local/share}/chromium/dev-dashboard"
     if [ "''${1:-}" != "--startup" ]; then
       niri msg action focus-workspace org-mode
     fi
-    exec firefox --no-remote --profile "$profile" --name dev-dashboard --class dev-dashboard \
-      --kiosk https://code.rockhopper-paradise.ts.net:8444/
+    exec chromium --ozone-platform=wayland --user-data-dir="$profile" --no-first-run \
+      --class=dev-dashboard --app=https://code.rockhopper-paradise.ts.net:8444/
   '';
 in {
   # niri + DMS (Dux Shell) desktop layer, shared by Fedora and NixOS.
@@ -118,7 +117,7 @@ in {
         dev-dashboard = {
           name = "Dev Dashboard";
           exec = "${launchDevDashboard}";
-          icon = "org.mozilla.firefox";
+          icon = "chromium";
           categories = ["Development"];
           terminal = false;
         };
