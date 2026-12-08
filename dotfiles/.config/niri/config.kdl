@@ -14,6 +14,7 @@ spawn-at-startup "keepassxc"
 spawn-sh-at-startup "nm-online -q -t 120; discord --enable-logging=stderr > ~/.cache/discord-startup.log 2>&1"
 spawn-at-startup "konversation"
 spawn-at-startup "firefox"
+spawn-sh-at-startup "~/.config/niri/scripts/dev-dashboard --startup"
 spawn-at-startup "kitty"
 spawn-at-startup "herdr-app"
 // spawn-at-startup "syncthingtray --wait"
@@ -144,6 +145,19 @@ window-rule {
     // (no gaps or focus ring). Open it as a full-width column instead, like Emacs.
     match app-id="^herdr-app$"
     open-maximized-to-edges false
+    open-maximized true
+}
+// Open ordinary Firefox windows as full-width columns with the panel visible.
+window-rule {
+    match app-id=r#"firefox$"#
+    exclude title="^Picture-in-Picture$"
+    open-maximized true
+    open-maximized-to-edges false
+    open-fullscreen false
+}
+window-rule {
+    match app-id="^dev-dashboard$"
+    open-on-workspace "org-mode"
     open-maximized true
 }
 // Open the Firefox picture-in-picture player as floating by default.

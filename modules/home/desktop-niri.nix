@@ -5,6 +5,21 @@
   ...
 }: let
   cfg = config.my.niri;
+  launchDevDashboard = pkgs.writeShellScript "dev-dashboard" ''
+    window_id=$(niri msg --json windows 2>/dev/null |
+      ${pkgs.jq}/bin/jq -r 'first(.[] | select(.app_id == "dev-dashboard") | .id) // empty')
+    if [ -n "$window_id" ] && niri msg action focus-window --id "$window_id"; then
+      exit 0
+    fi
+
+    profile="''${XDG_DATA_HOME:-$HOME/.local/share}/firefox/dev-dashboard"
+    mkdir -p "$profile" || exit 1
+    if [ "''${1:-}" != "--startup" ]; then
+      niri msg action focus-workspace org-mode
+    fi
+    exec firefox --no-remote --profile "$profile" --name dev-dashboard --class dev-dashboard \
+      --kiosk https://code.rockhopper-paradise.ts.net:8444/
+  '';
 in {
   # niri + DMS (Dux Shell) desktop layer, shared by Fedora and NixOS.
   # niri and dms themselves come from dnf/COPR on Fedora and from configuration.nix on NixOS.
@@ -61,6 +76,7 @@ in {
           executable = true;
         };
         ".config/niri/scripts/focus_keepassxc.sh".source = ../../dotfiles/.config/niri/scripts/focus_keepassxc.sh;
+        ".config/niri/scripts/dev-dashboard".source = launchDevDashboard;
         ".config/niri/scripts/syncthingtray_startup_delay.sh".source = ../../dotfiles/.config/niri/scripts/syncthingtray_startup_delay.sh;
         "${config.xdg.configHome}/xdg-desktop-portal" = {
           source = ../../dotfiles/.config/xdg-desktop-portal;
@@ -82,7 +98,8 @@ in {
       EnvironmentFile=-%h/.ssh/dms.env
     '';
 
-    # Launcher entries (Vicinae, fuzzel...) for DMS Settings. DMS ships none: its own .desktop
+    # Launcher entries for Dev Dashboard and DMS Settings (Vicinae, fuzzel...).
+    # DMS ships none: its own .desktop
     # files are NoDisplay. To add a page, put `<tab> = "<Title>";` in `pages`; list the tab IDs
     # with `dms ipc call settings tabs`.
     xdg.desktopEntries = let
@@ -96,7 +113,16 @@ in {
         # plugins = "Plugins";
       };
     in
-      {dms-settings = mkEntry "DMS Settings" "dms ipc call settings focusOrToggle";}
+      {
+        dms-settings = mkEntry "DMS Settings" "dms ipc call settings focusOrToggle";
+        dev-dashboard = {
+          name = "Dev Dashboard";
+          exec = "${launchDevDashboard}";
+          icon = "org.mozilla.firefox";
+          categories = ["Development"];
+          terminal = false;
+        };
+      }
       // lib.mapAttrs' (tab: title:
         lib.nameValuePair "dms-settings-${tab}"
         (mkEntry "DMS Settings: ${title}" "dms ipc call settings openWith ${tab}"))

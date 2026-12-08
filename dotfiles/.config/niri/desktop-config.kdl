@@ -1,10 +1,15 @@
+// Full-width by default, including portrait workspaces that have been moved.
+// The center output overrides this to half width.
+layout {
+  default-column-width { proportion 1.0; }
+}
+
 // Left Monitor
 output "DP-2" {
   mode "1920x1080@60.000"
   transform "90"
   position x=0 y=0
   layout {
-    default-column-width { proportion 1.0; }
     struts {
         left 16
         right 16
@@ -43,7 +48,6 @@ output "HDMI-A-1" {
   transform "270"
   position x=3640 y=0
   layout {
-    default-column-width { proportion 1.0; }
     struts {
         left 16
         right 16
@@ -82,15 +86,14 @@ workspace "music" {
 
 // Fix column order on the org-mode and terminal workspaces once their apps have loaded (any order).
 // Run one after the other: the script moves windows by focusing them, so two at once would race.
-spawn-sh-at-startup "~/.config/niri/scripts/arrange-columns.sh org-mode Emacs futo-notes-tauri; ~/.config/niri/scripts/arrange-columns.sh terminal herdr-app kitty"
+spawn-sh-at-startup "~/.config/niri/scripts/arrange-columns.sh org-mode Emacs dev-dashboard futo-notes-tauri; ~/.config/niri/scripts/arrange-columns.sh terminal herdr-app kitty"
 
 // Named Workspace Rules
 // main monitor
 window-rule {
   match at-startup=true app-id=r#"firefox$"#
+  exclude title="^Picture-in-Picture$"
   open-on-workspace "browser"
-  open-maximized true
-  // open-focused false
 }
 window-rule {
   match at-startup=true app-id=r#"kitty$"#
