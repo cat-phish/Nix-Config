@@ -16,10 +16,10 @@ Custom bindings in the `global` section:
 |---|---|---|
 | Ctrl+Shift+H / Ctrl+Shift+Left | `tab.prev` | Same as kitty (`kitty_mod` = ctrl+shift, `previous_tab`) |
 | Ctrl+Shift+L / Ctrl+Shift+Right | `tab.next` | Same as kitty (`next_tab`) |
-| Ctrl+Shift+J | `agent.next` | Agent switching on the same HJKL grid as tabs |
-| Ctrl+Shift+K | `agent.prev` | |
-| Ctrl+Shift+U | `space.next` | Spaces on the row above agents: U over J (next), I over K (prev) |
-| Ctrl+Shift+I | `space.prev` | |
+| Ctrl+Shift+J | `space.next` | Spaces on the same HJKL grid as tabs (spaces are the bigger unit, so they get the home-row keys) |
+| Ctrl+Shift+K | `space.prev` | |
+| Ctrl+Shift+U | `agent.next` | Agents on the row above spaces: U over J (next), I over K (prev) |
+| Ctrl+Shift+I | `agent.prev` | |
 | Ctrl+Shift+Y | `layout.switch` | Moved off Ctrl+Shift+L to make room for tabs |
 | Ctrl+Shift+M | `mod.open:picker` | Moved off Ctrl+Shift+K to make room for agents |
 
@@ -28,7 +28,7 @@ The defaults still work alongside these: Ctrl+Tab / Ctrl+Shift+Tab, Alt+[ / Alt+
 These were chosen for the following reasons:
 - niri binds only Super (`Mod`) combos, plus Ctrl+Print, Alt+Print and Ctrl+Alt+Delete, so Ctrl+Shift keys never reach the compositor.
 - Shift+Tab is left unbound on purpose. Claude Code uses it to cycle modes and shells use it for reverse completion.
-- Ctrl+Shift+U is IBus's Unicode-entry key, but IBus isn't running under niri here. If an input method is ever added, it will swallow `space.next`.
+- Ctrl+Shift+U is IBus's Unicode-entry key, but IBus isn't running under niri here. If an input method is ever added, it will swallow `agent.next`.
 - nvim's buffer keys (Alt+Shift+H/L, Home/End) don't overlap with these.
 
 ## Caveats
