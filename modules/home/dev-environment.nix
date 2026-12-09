@@ -183,6 +183,11 @@ in {
     ".config/herdr-app/themes".source =
       config.lib.file.mkOutOfStoreSymlink
       "${config.home.homeDirectory}/.nix/dotfiles/.config/herdr-app/themes";
+    # The window layout (a clone of the shipped "main"): agents list above
+    # spaces.
+    ".config/herdr-app/layouts/main-copy.json".source =
+      config.lib.file.mkOutOfStoreSymlink
+      "${config.home.homeDirectory}/.nix/dotfiles/.config/herdr-app/layouts/main-copy.json";
     ".clang-format" = {
       source = ../../dotfiles/.clang-format;
     };

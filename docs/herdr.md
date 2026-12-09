@@ -48,3 +48,13 @@ numen phrases in `dotfiles/.config/numen/phrases/environment.phrases`:
 They call `herdr-app do`, which sends the command to the open window over `~/.config/herdr-app/herdr-app.sock`, instead of pressing the keys. That way they work while another window has focus, and they can't leave a stuck modifier. "Up"/"down" match the sidebar order and avoid "next", which is already a phrase (Ctrl+N). Tabs still use the key-press phrases `tab left` / `tab right` (Ctrl+Shift+H/L), which also work in kitty.
 
 Note that the `herdr` CLI (herdr 0.9.x, `herdr agent ...`) talks to a different server (`~/.config/herdr/herdr.sock`) and doesn't see herdr-app's agents. Use `herdr-app do` or `hc` for the app.
+
+## Sidebar order
+
+The agents list sits above the spaces list (swapped from Herdr's default, by preference). This is the order of the `sidebar-lists` children in the `main-copy` layout, a clone of the shipped `main` layout (shipped layouts are overwritten on every start). It is tracked at `dotfiles/.config/herdr-app/layouts/main-copy.json` and linked out of store, so every machine gets the same order.
+
+On a new machine:
+
+- Pick the layout once, since the choice is stored per machine: `herdr-app do layout.switch '{"name":"main-copy"}'`.
+- The layout uses the `herdr-nvim` and `herdr-nvim-header` mods, which this repo doesn't manage. Install them with herdr-nvim's `herdr-app/install.sh`.
+- If a `main-copy.json` already exists there, use `home-manager switch -b backup`.
