@@ -7,7 +7,7 @@
   cfg = config.my.niri;
   launchDevDashboard = pkgs.writeShellScript "dev-dashboard" ''
     window_id=$(niri msg --json windows 2>/dev/null |
-      ${pkgs.jq}/bin/jq -r 'first(.[] | select(.app_id == "dev-dashboard") | .id) // empty')
+      ${pkgs.jq}/bin/jq -r 'first(.[] | select(.app_id == "chrome-code.rockhopper-paradise.ts.net__-Default") | .id) // empty')
     if [ -n "$window_id" ] && niri msg action focus-window --id "$window_id"; then
       exit 0
     fi
@@ -17,7 +17,7 @@
       niri msg action focus-workspace org-mode
     fi
     exec chromium --ozone-platform=wayland --user-data-dir="$profile" --no-first-run \
-      --class=dev-dashboard --app=https://code.rockhopper-paradise.ts.net:8444/
+      --app=https://code.rockhopper-paradise.ts.net:8444/
   '';
 in {
   # niri + DMS (Dux Shell) desktop layer, shared by Fedora and NixOS.
@@ -76,6 +76,9 @@ in {
         };
         ".config/niri/scripts/focus_keepassxc.sh".source = ../../dotfiles/.config/niri/scripts/focus_keepassxc.sh;
         ".config/niri/scripts/dev-dashboard".source = launchDevDashboard;
+        ".config/niri/scripts/portrait-columns".source = pkgs.writeShellScript "portrait-columns" ''
+          exec ${lib.getExe pkgs.python3} ${../../dotfiles/.config/niri/scripts/portrait-columns.py} "$@"
+        '';
         ".config/niri/scripts/syncthingtray_startup_delay.sh".source = ../../dotfiles/.config/niri/scripts/syncthingtray_startup_delay.sh;
         "${config.xdg.configHome}/xdg-desktop-portal" = {
           source = ../../dotfiles/.config/xdg-desktop-portal;
@@ -118,6 +121,7 @@ in {
           name = "Dev Dashboard";
           exec = "${launchDevDashboard}";
           icon = "chromium";
+          settings.StartupWMClass = "chrome-code.rockhopper-paradise.ts.net__-Default";
           categories = ["Development"];
           terminal = false;
         };

@@ -156,7 +156,7 @@ window-rule {
     open-fullscreen false
 }
 window-rule {
-    match app-id="^dev-dashboard$"
+    match app-id=r#"^chrome-code\.rockhopper-paradise\.ts\.net__-Default$"#
     open-on-workspace "org-mode"
     open-floating false
     open-maximized true

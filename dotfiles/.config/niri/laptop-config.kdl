@@ -41,7 +41,7 @@ workspace "org-mode" {
 
 // Fix column order on the org-mode and terminal workspaces once their apps have loaded (any order).
 // Run one after the other: the script moves windows by focusing them, so two at once would race.
-spawn-sh-at-startup "~/.config/niri/scripts/arrange-columns.sh org-mode Emacs dev-dashboard futo-notes-tauri dev.duxlabs.calendar; ~/.config/niri/scripts/arrange-columns.sh terminal herdr-app kitty"
+spawn-sh-at-startup "~/.config/niri/scripts/arrange-columns.sh org-mode Emacs chrome-code.rockhopper-paradise.ts.net__-Default futo-notes-tauri dev.duxlabs.calendar; ~/.config/niri/scripts/arrange-columns.sh terminal herdr-app kitty"
 
 // Named Workspace Rules
 window-rule {

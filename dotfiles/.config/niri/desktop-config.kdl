@@ -1,8 +1,12 @@
-// Full-width by default, including portrait workspaces that have been moved.
+// Full-width by default on the portrait displays.
 // The center output overrides this to half width.
 layout {
   default-column-width { proportion 1.0; }
 }
+
+// Keep existing tiled columns full-width when moved here too.
+// Each portrait display reserves 16px per side for gaps and another 16px for struts.
+spawn-sh-at-startup "~/.config/niri/scripts/portrait-columns 64 DP-2 HDMI-A-1"
 
 // Left Monitor
 output "DP-2" {
@@ -86,7 +90,7 @@ workspace "music" {
 
 // Fix column order on the org-mode and terminal workspaces once their apps have loaded (any order).
 // Run one after the other: the script moves windows by focusing them, so two at once would race.
-spawn-sh-at-startup "~/.config/niri/scripts/arrange-columns.sh org-mode Emacs dev-dashboard futo-notes-tauri; ~/.config/niri/scripts/arrange-columns.sh terminal herdr-app kitty"
+spawn-sh-at-startup "~/.config/niri/scripts/arrange-columns.sh org-mode Emacs chrome-code.rockhopper-paradise.ts.net__-Default futo-notes-tauri; ~/.config/niri/scripts/arrange-columns.sh terminal herdr-app kitty"
 
 // Named Workspace Rules
 // main monitor

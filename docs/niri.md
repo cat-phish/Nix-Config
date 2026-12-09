@@ -13,8 +13,9 @@ workspace:
 Dev Dashboard starts at login in Chromium app mode, which hides the tabs and address bar.
 niri opens it as a maximized column on `org-mode` so the DMS panel and normal gaps stay
 visible. The startup command and the Vicinae **Dev Dashboard** entry share the launcher in
-`modules/home/desktop-niri.nix`. Its dedicated `dev-dashboard` app ID lets niri place and
-order it while the page is loading, and lets the launcher focus the existing window.
+`modules/home/desktop-niri.nix`. Chromium gives the app window the site-derived ID
+`chrome-code.rockhopper-paradise.ts.net__-Default`. The workspace rule, both startup
+ordering commands, and the launcher use that ID to find the window while the page is loading.
 The dashboard stores its session in a dedicated Chromium profile at
 `${XDG_DATA_HOME:-$HOME/.local/share}/chromium/dev-dashboard`. If you were signed in through
 the old Firefox kiosk profile, you may need to sign in again on first launch.
@@ -33,6 +34,10 @@ wherever it happened to open, usually to the right of FUTO Notes.
 
 - Regular Firefox windows open as maximized columns with niri's gaps and panel visible. At
   startup they go to the `browser` workspace. Picture-in-Picture opens floating.
-- Desktop windows default to full-width columns so new tiled windows fill the portrait
-  outputs. The center output explicitly defaults to half-width columns.
+- The desktop's portrait outputs use full-width tiled columns. Their startup helper also
+  expands narrow columns already there or moved there, including when a whole workspace
+  changes outputs. This prevents niri from carrying a half-width column over from the
+  center monitor. The width respects the normal gaps and struts, and the helper resizes
+  by window ID so it leaves keyboard focus alone. The center output still defaults to
+  half-width columns.
 - FreeRDP (`win-vm`): titles starting with `FreeRDP: ` open tiled and maximized instead of as a fixed-size floating window, so the Windows VM fills a normal column. See `docs/remote-desktop.md`.
