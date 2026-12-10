@@ -2,18 +2,34 @@
   "packages": {
     "common": [
       "SFML-devel",
+      "Sunshine",
       "android-tools",
+      "arp-scan",
+      "cage",
       "chromium",
       "clang",
+      "dialog",
+      "epiphany",
+      "gcc",
+      "gcc-c++",
       "golang",
       "libxkbcommon-devel",
+      "make",
+      "mesa-vulkan-drivers",
       "nheko",
+      "nmap",
+      "nodejs",
       "obs-studio",
+      "pre-commit",
       "python3-pip",
       "python3-pyusb",
+      "qt6ct",
       "rpi-imager",
       "scdoc",
       "snapd",
+      "snapraid",
+      "steam-arch-transition",
+      "ydotool",
       "zoom"
     ],
     "fedora-desktop": [],
@@ -21,7 +37,9 @@
   },
   "ignore": {
     "common": [],
-    "fedora-desktop": [],
+    "fedora-desktop": [
+      "futo-notes"
+    ],
     "fedora-laptop": []
   }
 }

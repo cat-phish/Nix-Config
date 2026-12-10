@@ -407,6 +407,10 @@ As `agent` (`ssh code`):
 | Add or swap agent tools | Edit `modules/nixos/agent-tools.nix`, then deploy |
 | Resize | Shut down, then change CPU/RAM in the hypervisor. To grow the disk, enlarge it (**Hardware → Disk Action → Resize**), then run `growpart` and `resize2fs` on the VM |
 
+`nix-deploy-code` asks for the SSH key passphrase at the start (with `ssh-add`) if it can't log
+in to the VM without one, so you aren't prompted after waiting for the build. It doesn't ask for
+local sudo because it never uses it.
+
 **What's state and what's rebuilt:** everything outside `/home` comes from the flake. The only
 thing worth backing up is `/home/agent` (agent logins and work in progress). Keep real work
 pushed to git, and the VM can be rebuilt from scratch with Steps 4–6.

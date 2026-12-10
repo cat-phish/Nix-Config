@@ -53,6 +53,12 @@ fi
 
 cd "$FLAKE_PATH"
 
+# --- Ask for the SSH key passphrase now, not after the build ---
+if ! $DRY && ! ssh -o BatchMode=yes -o ConnectTimeout=5 "$TARGET" true 2>/dev/null; then
+  key="$(ssh -G "$TARGET" | awk '$1 == "identityfile" { print $2; exit }')"
+  ssh-add "${key/#\~/$HOME}" || echo "[!] Couldn't load the SSH key; you may be asked for it at deploy time."
+fi
+
 # --- Uncommitted changes: offer to commit (deploying from a dirty tree works, but untracked
 # files are invisible to the flake and the VM would run something that isn't in git) ---
 if [ -n "$(git status --porcelain)" ]; then
