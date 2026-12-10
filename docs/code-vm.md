@@ -45,7 +45,7 @@ security group), where the guest can't turn it off, so the guest nftables block 
 | **Access** | SSH with keys only, over Tailscale (and over the LAN) |
 | **Users** | `admin`: admin and deploys (wheel, passwordless sudo). `agent`: runs the agents (no sudo) |
 | **Isolation** | The Proxmox firewall (`agent-isolated` security group) stops it opening connections to your LAN; Tailscale ACLs stop it from reaching tailnet devices |
-| **Tools** | claude-code, codex, opencode, antigravity (`agy`), git, gh, gitleaks, pre-commit, node 22 + pnpm, python 3 + uv, rootless Docker + compose, ripgrep, fd, jq, tmux, your nvim/zsh setup, herdr-core (`hc`) |
+| **Tools** | claude-code, codex, opencode, antigravity (`agy`), git, gh, gitleaks, pre-commit, node 22 + pnpm, python 3 + uv, rootless Docker + compose, chromium, ripgrep, fd, jq, tmux, your nvim/zsh setup, herdr-core (`hc`) |
 
 **What isolation means here:** agents run in a separate VM as an unprivileged user. They
 have none of your SSH keys, the sops age key, a `~/.nix` checkout with push rights, or
@@ -462,6 +462,10 @@ Proxmox VM):
 
 ## Troubleshooting
 
+- **Browser tests are skipped because there's no Chromium.** `chromium` is installed system-wide
+  by `modules/nixos/agent-tools.nix`; deploy the VM if `which chromium` finds nothing. Test tools
+  that download their own browser need to be pointed at it, e.g. Playwright's
+  `launchOptions.executablePath` or `PUPPETEER_EXECUTABLE_PATH=/run/current-system/sw/bin/chromium`.
 - **nixos-anywhere says it can't find `/dev/vda`.** The disk isn't on the VirtIO bus. Change the
   bus in the hypervisor, or change `device` in `code-hardware.nix` to what `lsblk` shows.
 - **The VM won't boot after install (drops to the UEFI shell or "no bootable device").** The VM

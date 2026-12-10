@@ -36,6 +36,7 @@ in {
     opencode
 
     # --- Dev basics ---
+    chromium # headless browser for tests; without it they get skipped
     fd
     gh
     gitleaks # repos' pre-commit hooks (barista-assistant, ~/.nix) refuse to commit without it
