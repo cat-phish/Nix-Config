@@ -4,20 +4,20 @@
     "activateLinux": {
       "repo": "https://github.com/hthienloc/dms-plugins",
       "path": "activateLinux",
-      "commit": "02c227521db94aae8f805aa6b41db6a5ee33399b"
+      "commit": "5ede7cb6f8ebda0493f70244c60c63a8714e1210"
     },
     "aiAssistant": {
       "repo": "https://github.com/devnullvoid/dms-ai-assistant",
-      "commit": "cd7cee1590d5abcf0c2e83cc739abed4d145967e"
+      "commit": "0826069c70e07cd4fc983bffbde8ddd3a9e879a4"
     },
     "aiOverviewControl": {
       "repo": "https://github.com/bernardopg/AiOverviewControl",
-      "commit": "fb5f36b2b0104971edf97608edce9b6d6b032855"
+      "commit": "20d689c16c3a31f1e49bbf569984633c441f9bac"
     },
     "aibou": {
       "repo": "https://github.com/satoshoe-dev/aibou",
       "path": "dms-plugin",
-      "commit": "4ee079211dd94a8e4ffba33117de960ba3ac3f72"
+      "commit": "69b5d723d46bf07f1f19465efbdefed01bc11c07"
     },
     "alarmClock": {
       "repo": "https://github.com/lucyfire/dms-plugins",
@@ -31,31 +31,31 @@
     "breathing": {
       "repo": "https://github.com/hthienloc/dms-plugins",
       "path": "breathing",
-      "commit": "02c227521db94aae8f805aa6b41db6a5ee33399b"
+      "commit": "5ede7cb6f8ebda0493f70244c60c63a8714e1210"
     },
     "cast": {
       "repo": "https://github.com/Conava/dux-plugins",
       "path": "Cast",
-      "commit": "9763ee8c8d97d1731f57e886f91ce306f495cd67"
+      "commit": "d5c70998ff99dd4a5d72bba1e76e03783cc469d3"
     },
     "colorPickerDms": {
       "repo": "https://github.com/bernardopg/color-picker-dms",
-      "commit": "04ab9c4354f8e5fbe966eafc0f0264b7794ef719"
+      "commit": "3a00c985dcf7a960d4935b6b35390c38487a7d6a"
     },
     "dankActions": {
       "repo": "https://github.com/AvengeMedia/dms-plugins",
       "path": "DankActions",
-      "commit": "a486ffcf15f81d578710fae31d6129b3a210d3f5"
+      "commit": "f1a7714d97cca1da09d08ab488499a8d8a23794c"
     },
     "dankBatteryAlerts": {
       "repo": "https://github.com/AvengeMedia/dms-plugins",
       "path": "DankBatteryAlerts",
-      "commit": "a486ffcf15f81d578710fae31d6129b3a210d3f5"
+      "commit": "f1a7714d97cca1da09d08ab488499a8d8a23794c"
     },
     "dankClight": {
       "repo": "https://github.com/duxlabs-dev/dux-plugins",
       "path": "DankClight",
-      "commit": "a486ffcf15f81d578710fae31d6129b3a210d3f5"
+      "commit": "f1a7714d97cca1da09d08ab488499a8d8a23794c"
     },
     "dankConsoleSteam": {
       "repo": "https://github.com/JessVolet/DankConsoleModeWithSteam",
@@ -64,17 +64,17 @@
     "dankDesktopWeather": {
       "repo": "https://github.com/AvengeMedia/dms-plugins",
       "path": "DankDesktopWeather",
-      "commit": "a486ffcf15f81d578710fae31d6129b3a210d3f5"
+      "commit": "f1a7714d97cca1da09d08ab488499a8d8a23794c"
     },
     "dankHooks": {
       "repo": "https://github.com/AvengeMedia/dms-plugins",
       "path": "DankHooks",
-      "commit": "a486ffcf15f81d578710fae31d6129b3a210d3f5"
+      "commit": "f1a7714d97cca1da09d08ab488499a8d8a23794c"
     },
     "dankPomodoroTimer": {
       "repo": "https://github.com/AvengeMedia/dms-plugins",
       "path": "DankPomodoroTimer",
-      "commit": "a486ffcf15f81d578710fae31d6129b3a210d3f5"
+      "commit": "f1a7714d97cca1da09d08ab488499a8d8a23794c"
     },
     "dankRssWidget": {
       "repo": "https://github.com/BrendonJL/dms-rss-widget",
@@ -86,7 +86,7 @@
     },
     "developerUtilities": {
       "repo": "https://github.com/xxyangyoulin/dms-plugin-developer-utilities",
-      "commit": "3e8543f5876648bfcf346253e61221cbb200dd0e"
+      "commit": "46deba9715344b6c5cdc1541f58583ad4dcf93c4"
     },
     "discordVoice": {
       "repo": "https://github.com/PandorasFox/dms-discord-widget",
@@ -111,11 +111,11 @@
     },
     "dmsLenovoBatterySettings": {
       "repo": "https://github.com/neoscaler/dms-lenovo-battery-settings",
-      "commit": "208dcc2dc732ce084085bd2e8b39bdb071ae1fe7"
+      "commit": "4dc528411a2c6e5872bad21b0df42d074ded07a4"
     },
     "dockerManager": {
       "repo": "https://github.com/LuckShiba/DmsDockerManager",
-      "commit": "f6f7d94c84510da098980a2bb733137e90f98fd8"
+      "commit": "65a705b57639822720893123b5af88142291dde4"
     },
     "easyEffects": {
       "repo": "https://github.com/jonkristian/dms-easyeffects",
@@ -140,7 +140,7 @@
     },
     "hamqslPropagation": {
       "repo": "https://github.com/devnullvoid/dms-hamqsl-propagation",
-      "commit": "92d57fd064869098530a6644b4416fe8d680e9f0"
+      "commit": "aba7fe52858884a684c1e6de994cb360556fd653"
     },
     "homeAssistantDash": {
       "repo": "https://github.com/ghosty2004/dms-home-assistant",
@@ -149,7 +149,7 @@
     "mediaDownloader": {
       "repo": "https://github.com/hthienloc/dms-plugins",
       "path": "mediaDownloader",
-      "commit": "02c227521db94aae8f805aa6b41db6a5ee33399b"
+      "commit": "5ede7cb6f8ebda0493f70244c60c63a8714e1210"
     },
     "modernClock": {
       "repo": "https://github.com/beefsizzle/ModernClockDMS",
@@ -175,7 +175,7 @@
     "ocrScanner": {
       "repo": "https://github.com/hthienloc/dms-plugins",
       "path": "ocrScanner",
-      "commit": "02c227521db94aae8f805aa6b41db6a5ee33399b"
+      "commit": "5ede7cb6f8ebda0493f70244c60c63a8714e1210"
     },
     "pokeDash": {
       "repo": "https://github.com/samgrande/PokeDash",
@@ -194,7 +194,7 @@
     "quickCapture": {
       "repo": "https://github.com/hthienloc/dms-plugins",
       "path": "quickCapture",
-      "commit": "02c227521db94aae8f805aa6b41db6a5ee33399b"
+      "commit": "5ede7cb6f8ebda0493f70244c60c63a8714e1210"
     },
     "radioAtlasLite": {
       "repo": "https://github.com/alamin147/RadioAtlasLite",
@@ -206,12 +206,12 @@
     },
     "tailscaleDashboard": {
       "repo": "https://github.com/HotcocoaCanary/Canary-DMS-TailscaleDashboard",
-      "commit": "7d2f522d2e5086ad5e0ae642664752c684a42933"
+      "commit": "3cfc8386a68bc7b1b9072241844181efce8d0132"
     },
     "takeABreak": {
       "repo": "https://github.com/hthienloc/dms-plugins",
       "path": "takeABreak",
-      "commit": "02c227521db94aae8f805aa6b41db6a5ee33399b"
+      "commit": "5ede7cb6f8ebda0493f70244c60c63a8714e1210"
     },
     "timeUntil": {
       "repo": "https://github.com/fdmarcin/TimeUntil",
@@ -232,11 +232,11 @@
     },
     "wallabag": {
       "repo": "https://github.com/arqueon/dms-wallabag",
-      "commit": "025a6a38278957953ae6c4b636387255d6784b38"
+      "commit": "6ee7cdac3b974ad363af66a31a4d4298686cebb3"
     },
     "wallpaperBing": {
       "repo": "https://github.com/max72bra/DankPluginBingWallpaper",
-      "commit": "143b473a4680dd8485279b5845a09c679de61c71"
+      "commit": "60987d1ba7d205ec8d69ea437b0045a40c7cd673"
     },
     "wallpaperShufflerPlugin": {
       "repo": "https://github.com/Daniel-42-z/dms-wallpaper-shuffler",
