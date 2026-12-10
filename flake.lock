@@ -583,7 +583,8 @@
         "numen-src": "numen-src",
         "nvim-config": "nvim-config",
         "sops-nix": "sops-nix",
-        "talon-nix": "talon-nix"
+        "talon-nix": "talon-nix",
+        "zen-browser": "zen-browser"
       }
     },
     "sops-nix": {
@@ -620,6 +621,29 @@
       "original": {
         "owner": "nix-community",
         "repo": "talon-nix",
+        "type": "github"
+      }
+    },
+    "zen-browser": {
+      "inputs": {
+        "home-manager": [
+          "home-manager"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796912604,
+        "narHash": "sha256-gynJGCs4lnjbCPnFVV9POZAI87OgrDElg3rI4C6H7zg=",
+        "owner": "0xc000022070",
+        "repo": "zen-browser-flake",
+        "rev": "5232fa8576de46590d681a7ade3e4c9140b7b136",
+        "type": "github"
+      },
+      "original": {
+        "owner": "0xc000022070",
+        "repo": "zen-browser-flake",
         "type": "github"
       }
     }

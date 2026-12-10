@@ -513,6 +513,13 @@ echo "---------------------------------------"
 check_git_status
 git_sync_remote
 
+# The 64 MiB default download buffer fills up on big updates. The daemon ignores this from
+# untrusted users, so it goes in /etc (NixOS sets it in configuration.nix).
+if [ "$OS_ID" = fedora ] && ! grep -q '^download-buffer-size' /etc/nix/nix.conf; then
+  echo 'download-buffer-size = 536870912' | sudo tee -a /etc/nix/nix.conf >/dev/null &&
+    sudo systemctl restart nix-daemon || echo "[!] Couldn't set download-buffer-size"
+fi
+
 # Step 2: Update Flake & Share
 update_flake || true
 update_dms_plugins || true

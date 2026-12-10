@@ -9,6 +9,7 @@
 }: {
   # Plasma Manager KDE Configuration
   imports = [
+    inputs.zen-browser.homeModules.beta # provides programs.zen-browser; or twilight, twilight-official
   ];
 
   # sops.secrets = {
@@ -83,6 +84,11 @@
     commandLineArgs = ["--password-store=basic"];
   };
 
+  programs.zen-browser = {
+    enable = true;
+    setAsDefaultBrowser = false;
+  };
+
   # Fedora's launcher uses /usr/bin directly, bypassing the Nix wrapper.
   xdg.desktopEntries.chromium-browser = lib.mkIf (!isNixos) {
     name = "Chromium Web Browser";
@@ -120,6 +126,7 @@
       #   origin = "flathub";
       # }
       "im.nheko.Nheko"
+      "one.ablaze.floorp" # trying it out; removed from nixpkgs
     ];
     update.auto = {
       enable = true;

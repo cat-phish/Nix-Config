@@ -20,6 +20,7 @@
     "electron-40.10.5"
   ];
   nix.settings.experimental-features = ["nix-command" "flakes"];
+  nix.settings.download-buffer-size = 536870912; # 512 MiB; the 64 MiB default fills up on big updates
 
   networking.networkmanager.enable = true;
   time.timeZone = "America/Los_Angeles";

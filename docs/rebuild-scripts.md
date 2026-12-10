@@ -22,3 +22,14 @@ back to it:
 `--rollback` skips everything else the script does (git sync, commits, builds), so it works
 offline and never touches the repo. Rolling back doesn't change the repo either: the next
 rebuild switches forward to whatever is committed again.
+
+## Nix download buffer
+
+Big updates printed `warning: download buffer is full; consider increasing the
+'download-buffer-size' setting`, which means downloads paused while Nix caught up on unpacking.
+The buffer is raised from 64 MiB to 512 MiB (it uses up to that much RAM while downloading).
+
+- **Fedora:** `update-system` adds the line to `/etc/nix/nix.conf` once and restarts
+  `nix-daemon`. Home Manager can't do it, because the daemon ignores this setting from users who
+  aren't trusted.
+- **NixOS:** set by `nix.settings.download-buffer-size` in `configuration.nix`.
