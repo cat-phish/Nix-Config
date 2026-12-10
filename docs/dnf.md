@@ -73,8 +73,10 @@ All prompts are plain terminal input. Without a terminal, dnf-sync only reports.
 ### --save (capture manual installs)
 
 Candidates are packages installed with reason "user" in dnf history after the OS image/installer
-transactions, that are still installed and not already declared or ignored. You make one choice per
-package:
+transactions, that are still installed and not already declared or ignored. Packages installed from
+a local `.rpm` file (repo `@commandline`) are left out: no repo has them, so `--apply` on the other
+host couldn't install them. This covers the `*craft` apps, which ArtCraft Launcher (an AppImage)
+installs as RPMs. You make one choice per package:
 
 ```
   c  save to common (all Fedora hosts)

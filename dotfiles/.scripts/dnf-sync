@@ -160,7 +160,10 @@ manual_installs() {
   [ "$top" -gt "$skip" ] || return 0
   dnf -q history info "$((skip + 1))..$top" 2>/dev/null |
     awk '$1 == "Install" && $3 == "User" {print $2}' | sed -E 's/-[0-9]+:.*//' | sort -u >"$tmp/hist_names"
-  dnf -q repoquery --userinstalled --qf '%{name}\n' 2>/dev/null | sort -u >"$tmp/userinstalled"
+  # @commandline = installed from a local .rpm (e.g. by ArtCraft Launcher). No repo has it, so
+  # saving it would make --apply fail on the other host.
+  dnf -q repoquery --userinstalled --qf '%{name} %{from_repo}\n' 2>/dev/null |
+    awk '$2 != "@commandline" {print $1}' | sort -u >"$tmp/userinstalled"
   comm -12 "$tmp/hist_names" "$tmp/userinstalled"
 }
 
