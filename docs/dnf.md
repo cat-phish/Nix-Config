@@ -76,7 +76,14 @@ Candidates are packages installed with reason "user" in dnf history after the OS
 transactions, that are still installed and not already declared or ignored. Packages installed from
 a local `.rpm` file (repo `@commandline`) are left out: no repo has them, so `--apply` on the other
 host couldn't install them. This covers the `*craft` apps, which ArtCraft Launcher (an AppImage)
-installs as RPMs. You make one choice per package:
+installs as RPMs.
+
+If a package matches the section name or `name` of an entry in `appimages.conf` (ignoring case,
+spaces and dashes), a warning is printed above its prompt, so you don't keep a second dnf copy of an
+app you already have as an AppImage. `C`/`H` (all remaining) skips these per-package warnings, so
+check the list it shows before confirming.
+
+You make one choice per package:
 
 ```
   c  save to common (all Fedora hosts)

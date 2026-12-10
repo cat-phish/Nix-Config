@@ -213,6 +213,15 @@ print_bucket() {
   return 0
 }
 
+# Lowercase letters and digits only, so "FUTO Notes", futo-notes and futo_notes all match.
+norm() { tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9\n'; }
+
+# Section names and display names of the AppImages update-system manages.
+appimage_names() {
+  sed -nE 's/^\[(.*)\][[:space:]]*$/\1/p; s/^name[[:space:]]*=[[:space:]]*//p' \
+    "$FLAKE_PATH/dotfiles/.apps/appimages/appimages.conf" 2>/dev/null | norm
+}
+
 bucket_label() {
   case "$1" in
     c) echo "common (all Fedora hosts)" ;;
@@ -252,6 +261,7 @@ do_save() {
   local p k w=0 idx total=${#cand[@]}
   local -a choice
   for p in "${cand[@]}"; do ((${#p} > w)) && w=${#p}; done
+  appimage_names >"$tmp/appimages"
   say ""
   if [ ${#ONLY[@]} -gt 0 ]; then
     say "Where should $total package(s) be kept installed?"
@@ -264,6 +274,9 @@ do_save() {
     idx=0
     while [ "$idx" -lt "$total" ]; do
       p="${cand[$idx]}"
+      if grep -qxF -- "$(norm <<<"$p")" "$tmp/appimages"; then
+        say "  ! $p: you already have this as an AppImage (appimages.conf). Press i to ignore it."
+      fi
       printf '[%d/%d] %-*s  [c/h/i/s] ' $((idx + 1)) "$total" "$w" "$p" >/dev/tty
       IFS= read -r -n1 k </dev/tty || k=q
       [ -n "$k" ] && printf '\n' >/dev/tty
