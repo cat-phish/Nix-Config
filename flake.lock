@@ -81,11 +81,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1796923353,
-        "narHash": "sha256-QMbSVLg8RggiwzCtHpLBDPGLNNIQL2z22ZOOfis8UQA=",
+        "lastModified": 1796929693,
+        "narHash": "sha256-Q4EscVgJggCydBeNkVqcfark+R3x9cDPEeO+vWjnV1k=",
         "owner": "duxlabs-dev",
         "repo": "dux-shell",
-        "rev": "d0f2e8c33cd70db9a62385dbed4d7b298fbdf979",
+        "rev": "95de8a09d6c059707fb9a562531d7dd1a8650e30",
         "type": "github"
       },
       "original": {
