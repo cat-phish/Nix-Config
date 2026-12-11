@@ -116,7 +116,9 @@ a package in both `common` and a host list, or saved and ignored for the same ho
 1. Enables missing COPRs and repo files. It never removes repos.
 2. **Install:** lists declared packages that aren't installed, then asks
    `Install all? [Y/n/p=pick]`. `p` asks for numbers (`1 3-4`). If a `swaps` entry's old package
-   is installed, it's shown as "new (replaces old)" and swapped. Skipped packages stay declared and
+   is installed, it's shown as "new (replaces old)" and swapped. Installs use
+   `--skip-unavailable`, because otherwise one name that no enabled repo has (`zoom` once did
+   this) makes dnf install nothing. Each package that didn't install is reported. Skipped packages stay declared and
    are offered again.
 3. **Remove:** lists packages that were in the last applied list
    (`~/.local/state/dnf-sync-applied.json`) but aren't declared any more and are still installed,

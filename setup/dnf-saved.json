@@ -29,8 +29,7 @@
       "snapd",
       "snapraid",
       "steam-arch-transition",
-      "ydotool",
-      "zoom"
+      "ydotool"
     ],
     "fedora-desktop": [],
     "fedora-laptop": []

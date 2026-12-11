@@ -456,11 +456,11 @@ do_apply() {
       fi
     done
     if [ ${#installs[@]} -gt 0 ]; then
-      if sudo dnf install -y "${installs[@]}"; then
-        echo "[✓] dnf: installed ${installs[*]}"
-      else
-        echo "[!] dnf: install failed"
-      fi
+      # Without --skip-unavailable, one name no repo has blocks every other install.
+      sudo dnf install -y --skip-unavailable "${installs[@]}" || echo "[!] dnf: install failed"
+      for p in "${installs[@]}"; do
+        if installed "$p"; then echo "[✓] dnf: installed $p"; else echo "[!] dnf: $p not installed"; fi
+      done
     fi
     [ ${#ticked[@]} -lt ${#items[@]} ] && echo "[-] dnf: skipped installs will be offered again next time"
   fi
