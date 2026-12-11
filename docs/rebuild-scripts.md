@@ -33,3 +33,13 @@ The buffer is raised from 64 MiB to 512 MiB (it uses up to that much RAM while d
   `nix-daemon`. Home Manager can't do it, because the daemon ignores this setting from users who
   aren't trusted.
 - **NixOS:** set by `nix.settings.download-buffer-size` in `configuration.nix`.
+
+## AppImages
+
+`update-system` downloads and updates the AppImages listed in
+`dotfiles/.apps/appimages/appimages.conf` (the file's header explains the keys).
+
+- **Macro Deck** (turns a phone or browser into a macro button pad) is installed this way because
+  it isn't in nixpkgs. Its keyboard and mouse actions and focused-app detection use X11, so under
+  niri they only reach some apps. See its
+  [compatibility page](https://docs.macro-deck.app/guide/compatibility/).
