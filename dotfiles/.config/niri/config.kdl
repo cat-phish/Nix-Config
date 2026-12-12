@@ -6,6 +6,7 @@
 // Include DMS keybind overrides
 // include "dms/binds.kdl"
 include "device-config.kdl"
+include optional=true "head-tracking.kdl"
 
 // spawn-at-startup "dropbox"
 spawn-sh-at-startup "konsole -e dgop"

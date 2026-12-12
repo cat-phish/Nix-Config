@@ -30,6 +30,12 @@ While Voxtype records, numen listens only for "stop dictating", so your words ar
 commands. Afterwards it goes back to whatever mode it was in (awake or asleep). "Stop dictating"
 is removed from the end of the text, since Voxtype hears it too.
 
+On Fedora desktop, head tracking holds monitor focus from recording through
+transcription and text output. Voxtype runs dotool directly there so it waits
+for typing to finish before reporting idle. This can add a short delay before
+typing starts. After dictation, looking at a new monitor resumes focus changes.
+[Head tracking controls](echo-show-camera-plan.md#hands-free-focus-on-fedora)
+
 ### Numen "dictate"
 
 Numen only acts once you pause, so say "dictate", wait for the panel, then talk. Words said

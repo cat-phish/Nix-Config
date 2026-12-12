@@ -1,5 +1,17 @@
 # niri workspaces
 
+On Fedora desktop, `Mod+Shift+Delete` toggles hands-free monitor focus. This is
+a one-press toggle. While enabled, the eMeet tracks sustained head turns and
+focuses the corresponding monitor. [Head tracking setup](echo-show-camera-plan.md#hands-free-focus-on-fedora)
+
+## Video playback on Fedora desktop
+
+mpv uses Wayland shared-memory output (`vo=wlshm`) on Fedora desktop.
+Its GPU renderers fail to initialize with the Nix graphics drivers on this
+NVIDIA machine, and the DMA-BUF fallback fails to upload video frames. The
+shared-memory renderer plays the saved OBS recordings using software scaling.
+[mpv video outputs](https://mpv.io/manual/stable/#video-output-drivers)
+
 ## Startup column order
 
 `dotfiles/.config/niri/scripts/arrange-columns.sh <workspace> <app-id>...` waits for the listed

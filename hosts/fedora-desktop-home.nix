@@ -1,6 +1,7 @@
 {pkgs, ...}: {
   imports = [
     ../modules/home/desktop-niri.nix
+    ../modules/home/app-head-tracking.nix
     ../modules/home/app-beets.nix
     ../modules/home/android-tools.nix
     ../modules/home/games.nix
@@ -35,6 +36,10 @@
     # "org.fcast.Sender"
   ];
 
+  my.fedora.dnf.packages = ["ddcutil"];
+
+  xdg.configFile."mpv/mpv.conf".text = "vo=wlshm\n";
+
   # dotool daemon for input automation (used by numen)
   systemd.user.services.dotool = {
     Unit = {
@@ -47,4 +52,42 @@
     };
     Install.WantedBy = ["graphical-session.target"];
   };
+
+  systemd.user.services.lnxlink = {
+    Unit = {
+      Description = "LNXLink desktop controls for Home Assistant";
+      After = ["dotool.service"];
+      Wants = ["dotool.service"];
+      PartOf = ["graphical-session.target"];
+      ConditionPathExists = ["%h/.config/lnxlink/lnxlink.yaml"];
+      ConditionFileNotEmpty = ["%h/.config/lnxlink/home-assistant.token"];
+    };
+    Service = {
+      ExecStart = "%h/.local/bin/lnxlink -i -c %h/.config/lnxlink/lnxlink.yaml";
+      Environment = [
+        "PATH=${pkgs.dotool}/bin:/usr/bin"
+        "PIP_NO_INDEX=1"
+        "UV_OFFLINE=1"
+      ];
+      UMask = "0077";
+      Restart = "on-failure";
+      RestartSec = 10;
+    };
+    Install.WantedBy = ["graphical-session.target"];
+  };
+
+  xdg.configFile."lnxlink/desktop_controls.py".source =
+    ../dotfiles/.config/lnxlink/desktop_controls.py;
+
+  # Keep the notification entity from pointing dashboard clients at GitHub.
+  xdg.configFile."lnxlink/notify.py".text = ''
+    from lnxlink.modules.notify import Addon as UpstreamNotify
+
+
+    class Addon(UpstreamNotify):
+        def exposed_controls(self):
+            controls = super().exposed_controls()
+            controls["notify"].pop("entity_picture", None)
+            return controls
+  '';
 }

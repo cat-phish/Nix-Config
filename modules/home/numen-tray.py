@@ -34,7 +34,7 @@ LABELS = {
     "starting": "Numen: starting… (not listening yet)",
     "awake": "Numen: running · awake",
     "asleep": "Numen: running · asleep",
-    "ignoring": "Numen: running · ignoring (Alexa)",
+    "ignoring": "Numen: running · ignoring speech",
 }
 LISTENING = ("awake", "asleep", "ignoring")
 

@@ -31,7 +31,7 @@ Numen runs as the `numen` systemd user service. It is **not** started at login. 
 | blue | starting (loading the model; not listening yet) |
 | green | running, awake |
 | amber with a "z" | running, asleep |
-| purple | running, ignoring speech after "Alexa" |
+| purple | running, ignoring speech after "Alexa" or "Hey Jarvis" |
 
 **Mod+Delete:** start / stop numen (the tray icon stays and shows the state).
 
@@ -50,7 +50,7 @@ numen-mode off       # stop numen; the tray stays
 numen-mode power     # on if stopped, off if running (Mod+Delete)
 numen-mode sleep     # only listen for "wake up"
 numen-mode wake
-numen-mode ignore 20 # ignore speech for 20s, then go back (what "alexa" runs)
+numen-mode ignore 20 # ignore speech for 20s, then go back
 numen-mode status    # awake / asleep / ignoring
 journalctl --user -fu numen   # numen's log (also "Show log" in the tray)
 ```
@@ -65,8 +65,12 @@ Phrase files: `dotfiles/.config/numen/phrases/*.phrases`. A few that control num
 |---|---|
 | `sleep` | sleep mode: ignore everything except "wake up" |
 | `wake up` | back to normal |
-| `alexa …` | ignore speech for 20s so Alexa commands and replies don't run numen commands |
+| `alexa …` or `hey jarvis …` | ignore speech for 20s so Echo commands and replies don't run Numen commands |
 | `newman off` | stop numen (say it like "numen off"; "numen" isn't in Vosk's vocabulary) |
+
+On Fedora desktop, say **head tracking on** or **head tracking off** while Numen
+is awake. These commands use the same webcam toggle as the DMS tray and Echo Show.
+[Head tracking setup](echo-show-camera-plan.md#hands-free-focus-on-fedora)
 
 **Claude Code** (`programming.phrases`): "slash clear", "slash compact", "slash resume",
 "slash review" (`/code-review`), "slash model", "slash context", "slash init" and "slash help"
@@ -88,12 +92,12 @@ transcript is a single filler word (the, a, an, uh, um, huh, hmm, ah, oh, and), 
 typed: that's what Vosk makes of noise when a transcribe phrase is triggered by accident.
 Longer dictation is Voxtype ("dictate", see below).
 
-**Alexa:** "alexa" is a `@transcribe` phrase (`control.phrases`), so the rest of that utterance
-("alexa, turn off the lights") is swallowed instead of run as commands; said alone, the next
-utterance is swallowed. It then runs `numen-mode ignore`, which loads
-`~/.config/numen/ignore.phrases` (decoy words plus "alexa", which restarts the timer) for
-`ignoreSeconds` (20, in `app-numen.nix`) and then `numen-mode restore`. Sleep, wake, dictate
-and off cancel the timer; when asleep, "alexa" does nothing.
+**Echo wake words** "alexa" and "hey jarvis" use `@transcribe` in `control.phrases` so Numen
+swallows the rest of the utterance, such as "hey jarvis, turn off the lights". If you pause
+after the wake word, Numen swallows the next utterance. It then runs `numen-mode ignore`,
+which loads `~/.config/numen/ignore.phrases` for 20 seconds before running `numen-mode restore`.
+While ignoring, either wake word said on its own restarts the timer. Sleep, wake, dictate
+and off cancel the timer. While asleep, Numen only listens for "wake up".
 
 ## Dictation
 
