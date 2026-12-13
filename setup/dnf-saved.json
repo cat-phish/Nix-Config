@@ -9,6 +9,7 @@
       "chromium",
       "clang",
       "dialog",
+      "dux-calendar-git",
       "epiphany",
       "gcc",
       "gcc-c++",
