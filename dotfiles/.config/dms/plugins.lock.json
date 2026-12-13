@@ -4,7 +4,7 @@
     "activateLinux": {
       "repo": "https://github.com/hthienloc/dms-plugins",
       "path": "activateLinux",
-      "commit": "5ede7cb6f8ebda0493f70244c60c63a8714e1210"
+      "commit": "997bb1f116021938660956f3729dac756174295e"
     },
     "aiAssistant": {
       "repo": "https://github.com/devnullvoid/dms-ai-assistant",
@@ -31,12 +31,12 @@
     "breathing": {
       "repo": "https://github.com/hthienloc/dms-plugins",
       "path": "breathing",
-      "commit": "5ede7cb6f8ebda0493f70244c60c63a8714e1210"
+      "commit": "997bb1f116021938660956f3729dac756174295e"
     },
     "cast": {
       "repo": "https://github.com/Conava/dux-plugins",
       "path": "Cast",
-      "commit": "d5c70998ff99dd4a5d72bba1e76e03783cc469d3"
+      "commit": "c46360f85ee39f8d00fcfd4a2596188f382d3eaf"
     },
     "colorPickerDms": {
       "repo": "https://github.com/bernardopg/color-picker-dms",
@@ -45,17 +45,17 @@
     "dankActions": {
       "repo": "https://github.com/AvengeMedia/dms-plugins",
       "path": "DankActions",
-      "commit": "f1a7714d97cca1da09d08ab488499a8d8a23794c"
+      "commit": "c74721767a182074f6055915a0fa1a59fcaff176"
     },
     "dankBatteryAlerts": {
       "repo": "https://github.com/AvengeMedia/dms-plugins",
       "path": "DankBatteryAlerts",
-      "commit": "f1a7714d97cca1da09d08ab488499a8d8a23794c"
+      "commit": "c74721767a182074f6055915a0fa1a59fcaff176"
     },
     "dankClight": {
       "repo": "https://github.com/duxlabs-dev/dux-plugins",
       "path": "DankClight",
-      "commit": "f1a7714d97cca1da09d08ab488499a8d8a23794c"
+      "commit": "c74721767a182074f6055915a0fa1a59fcaff176"
     },
     "dankConsoleSteam": {
       "repo": "https://github.com/JessVolet/DankConsoleModeWithSteam",
@@ -64,17 +64,17 @@
     "dankDesktopWeather": {
       "repo": "https://github.com/AvengeMedia/dms-plugins",
       "path": "DankDesktopWeather",
-      "commit": "f1a7714d97cca1da09d08ab488499a8d8a23794c"
+      "commit": "c74721767a182074f6055915a0fa1a59fcaff176"
     },
     "dankHooks": {
       "repo": "https://github.com/AvengeMedia/dms-plugins",
       "path": "DankHooks",
-      "commit": "f1a7714d97cca1da09d08ab488499a8d8a23794c"
+      "commit": "c74721767a182074f6055915a0fa1a59fcaff176"
     },
     "dankPomodoroTimer": {
       "repo": "https://github.com/AvengeMedia/dms-plugins",
       "path": "DankPomodoroTimer",
-      "commit": "f1a7714d97cca1da09d08ab488499a8d8a23794c"
+      "commit": "c74721767a182074f6055915a0fa1a59fcaff176"
     },
     "dankRssWidget": {
       "repo": "https://github.com/BrendonJL/dms-rss-widget",
@@ -149,7 +149,7 @@
     "mediaDownloader": {
       "repo": "https://github.com/hthienloc/dms-plugins",
       "path": "mediaDownloader",
-      "commit": "5ede7cb6f8ebda0493f70244c60c63a8714e1210"
+      "commit": "997bb1f116021938660956f3729dac756174295e"
     },
     "modernClock": {
       "repo": "https://github.com/beefsizzle/ModernClockDMS",
@@ -175,7 +175,7 @@
     "ocrScanner": {
       "repo": "https://github.com/hthienloc/dms-plugins",
       "path": "ocrScanner",
-      "commit": "5ede7cb6f8ebda0493f70244c60c63a8714e1210"
+      "commit": "997bb1f116021938660956f3729dac756174295e"
     },
     "pokeDash": {
       "repo": "https://github.com/samgrande/PokeDash",
@@ -194,7 +194,7 @@
     "quickCapture": {
       "repo": "https://github.com/hthienloc/dms-plugins",
       "path": "quickCapture",
-      "commit": "5ede7cb6f8ebda0493f70244c60c63a8714e1210"
+      "commit": "997bb1f116021938660956f3729dac756174295e"
     },
     "radioAtlasLite": {
       "repo": "https://github.com/alamin147/RadioAtlasLite",
@@ -211,7 +211,7 @@
     "takeABreak": {
       "repo": "https://github.com/hthienloc/dms-plugins",
       "path": "takeABreak",
-      "commit": "5ede7cb6f8ebda0493f70244c60c63a8714e1210"
+      "commit": "997bb1f116021938660956f3729dac756174295e"
     },
     "timeUntil": {
       "repo": "https://github.com/fdmarcin/TimeUntil",
