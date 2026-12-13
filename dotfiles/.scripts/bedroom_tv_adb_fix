@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# bedroom_tv_adb.sh - reopen ADB (port 5555) on the bedroom TV (Chromecast with
+# Google TV) after it restarts, so Home Assistant can open apps on it again.
+#
+# Run it on the desktop (needs adb: sudo dnf install android-tools).
+#   1. On the TV: Settings > System > Developer options > Wireless debugging: ON.
+#   2. Run: ./bedroom_tv_adb.sh            (or ./bedroom_tv_adb.sh <tv ip>)
+#   3. Only the first time on a new computer, it asks for a pairing code:
+#      on the TV pick "Pair device with pairing code" and type what it shows.
+# Home Assistant reconnects on its own within a minute or so.
+set -uo pipefail
+
+TV="${1:-10.44.44.201}"
+
+say() { printf '\n== %s\n' "$*"; }
+die() { printf '\nERROR: %s\n' "$*" >&2; exit 1; }
+
+command -v adb >/dev/null || die "adb not found. Install it: sudo dnf install android-tools"
+adb start-server >/dev/null 2>&1
+
+# Already open? Then there's nothing to do.
+if adb connect "$TV:5555" 2>&1 | grep -q "connected to"; then
+    adb disconnect "$TV:5555" >/dev/null 2>&1
+    say "Port 5555 on $TV is already open. Nothing to do."
+    exit 0
+fi
+
+# Find the Wireless debugging port (it changes every time) through mDNS.
+say "Looking for the TV's Wireless debugging port..."
+PORT=""
+for _ in 1 2 3 4 5; do
+    PORT=$(adb mdns services 2>/dev/null | grep "_adb-tls-connect" | grep -F "$TV:" | head -1 | sed -E 's/.*:([0-9]+)\s*$/\1/')
+    [ -n "$PORT" ] && break
+    sleep 2
+done
+if [ -z "$PORT" ]; then
+    echo "Couldn't find it automatically."
+    echo "On the TV: Developer options > Wireless debugging. It shows 'IP address & Port'."
+    read -rp "Port after the colon (e.g. 37143): " PORT
+fi
+[[ "$PORT" =~ ^[0-9]+$ ]] || die "That isn't a port number."
+
+connect() { adb connect "$TV:$PORT" 2>&1 | tee /dev/stderr | grep -q "^connected to\|already connected"; }
+
+if ! connect; then
+    say "Not paired with this computer yet (only needed once)."
+    echo "On the TV: Wireless debugging > 'Pair device with pairing code'."
+    read -rp "Pairing port shown under the code (the number after the colon): " PPORT
+    read -rp "Six-digit pairing code: " CODE
+    adb pair "$TV:$PPORT" "$CODE" || die "Pairing failed. Try again with a fresh code."
+    sleep 1
+    connect || die "Paired, but couldn't connect to $TV:$PORT. Check the port on the TV and rerun."
+fi
+
+say "Opening port 5555..."
+adb -s "$TV:$PORT" tcpip 5555 || die "tcpip failed."
+sleep 4
+adb disconnect "$TV:$PORT" >/dev/null 2>&1
+
+if adb connect "$TV:5555" 2>&1 | grep -q "connected to"; then
+    adb disconnect "$TV:5555" >/dev/null 2>&1
+    say "Done. Port 5555 is open. Home Assistant reconnects by itself within a minute or so."
+    echo "(If it doesn't: Settings > Devices & services > Android Debug Bridge > $TV > Reload.)"
+else
+    die "tcpip ran, but port 5555 still doesn't answer. Run the script again."
+fi
