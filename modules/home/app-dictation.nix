@@ -3,6 +3,7 @@
   lib,
   pkgs,
   isNixos,
+  host,
   ...
 }:
 # Dictation with Voxtype (Parakeet on CPU, typed with dotool). docs/dictation.md
@@ -12,13 +13,78 @@
 # Numen keeps doing voice commands; while Voxtype records it only listens for
 # "stop dictating" (numen-mode dictating, in app-numen.nix).
 let
+  isFedoraDesktop = host == "fedora-desktop";
   # onnxSupport: Parakeet/Moonshine (off by default in nixpkgs, Whisper only).
   # sqlite/oniguruma: our nixpkgs pin links them without listing them ("cannot
   # find -lsqlite3"); newer nixpkgs has the fix, drop them after a flake update.
   voxtype = (pkgs.voxtype.override {onnxSupport = true;}).overrideAttrs (old: {
     buildInputs = (old.buildInputs or []) ++ [pkgs.sqlite pkgs.oniguruma];
+    # Voxtype's output.pre_recording_command runs after capture starts.
+    postPatch = if isFedoraDesktop then (old.postPatch or "") + ''
+      substituteInPlace src/daemon.rs \
+        --replace-fail '        self.duck_media_streams().await;' '        self.duck_media_streams().await;
+              if let Some(check) = std::env::var_os("VOXTYPE_BEFORE_CAPTURE") {
+                  self.update_state("preparing");
+                  let _ = tokio::process::Command::new(check).status().await;
+              }' \
+        --replace-fail '    fn restore_recording_media(&mut self) {' '    fn restore_recording_media(&mut self) {
+              if self.state_file_path.as_ref().is_some_and(|path| {
+                  std::fs::read_to_string(path).is_ok_and(|state| state.trim() == "preparing")
+              }) {
+                  self.update_state("idle");
+              }'
+    '' else old.postPatch or null;
   });
   voxtypeModel = "parakeet-tdt-0.6b-v3-int8";
+
+  echoReady = pkgs.writeText "voxtype-echo-ready.py" ''
+    import json
+    import os
+    from pathlib import Path
+    from time import monotonic, sleep
+    from urllib.request import ProxyHandler, Request, build_opener
+
+    # This matches the player scope in docs/home-assistant/echo-voice-pause.yaml.
+    template = """{% set show = 'media_player.vaca_amzn_echo_show_5_5391_sendspin_player' %}
+    {% set vaca = 'media_player.vaca_amzn_echo_show_5_5391_media_player' %}
+    {% set group = states.media_player | selectattr('state', 'eq', 'playing')
+       | selectattr('attributes.mass_player_type', 'defined')
+       | selectattr('attributes.mass_player_type', 'eq', 'group')
+       | selectattr('attributes.group_members', 'defined')
+       | selectattr('attributes.group_members', 'contains', show)
+       | map(attribute='entity_id') | first | default("") %}
+    {{ group or (show if is_state(show, 'playing') else "")
+             or (vaca if is_state(vaca, 'playing') else "") }}"""
+
+    config_home = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
+    try:
+        token = (config_home / "lnxlink/home-assistant.token").read_text().strip()
+        base_url = "http://10.44.44.44:8123/api"
+        headers = {"Authorization": f"Bearer {token}"}
+        request = Request(
+            f"{base_url}/template",
+            data=json.dumps({"template": template}).encode(),
+            headers={**headers, "Content-Type": "application/json"},
+        )
+        opener = build_opener(ProxyHandler({}))
+        deadline = monotonic() + 1
+        with opener.open(request, timeout=0.25) as response:
+            player = response.read().decode().strip()
+        if not player.startswith("media_player."):
+            raise SystemExit(0)
+
+        request = Request(f"{base_url}/states/{player}", headers=headers)
+        while monotonic() < deadline:
+            with opener.open(request, timeout=0.25) as response:
+                if json.load(response)["state"] in ("paused", "idle", "off", "unknown", "unavailable"):
+                    break
+            sleep(0.08)
+    except OSError:
+        pass  # Keep dictation usable if Home Assistant is unreachable.
+  '';
+  waitForEcho = pkgs.writeShellScript "voxtype-wait-for-echo" ''
+    exec ${pkgs.coreutils}/bin/timeout 1.2s ${pkgs.python3}/bin/python3 ${echoReady}
+  '';
 
   #   dictate [toggle]  start, or stop if recording (Mod+D)
   #   dictate start     start (numen "dictate")
@@ -33,7 +99,7 @@ let
     text = ''
       notify() { (notify-send -a Dictation -t 1500 "Dictation" "$1" || true) & }
       numen() { if command -v numen-mode >/dev/null; then numen-mode "$1" || true; fi; }
-      recording() { [ "$(voxtype status 2>/dev/null)" = recording ]; }
+      state() { voxtype status 2>/dev/null; }
 
       start() {
         if ! systemctl --user is-active --quiet voxtype; then
@@ -48,8 +114,17 @@ let
       }
 
       case "''${1:-toggle}" in
-        toggle) if recording; then stop stop; else start; fi ;;
-        start) recording || start ;;
+        toggle)
+          case "$(state)" in
+            preparing) stop cancel ;;
+            recording|streaming) stop stop ;;
+            *) start ;;
+          esac ;;
+        start)
+          case "$(state)" in
+            preparing|recording|streaming) ;;
+            *) start ;;
+          esac ;;
         stop) stop stop ;;
         cancel) stop cancel ;;
         *) echo "usage: dictate [toggle|start|stop|cancel]" >&2; exit 2 ;;
@@ -87,7 +162,7 @@ let
       external_trigger_silence_timeout_secs = 2.0;
       # Peak level that counts as speech; per host, see my.dictation below.
       external_trigger_speech_threshold_dbfs = config.my.dictation.speechThresholdDbfs;
-    };
+    } // lib.optionalAttrs isFedoraDesktop {pause_media = true;};
     # Drop silent recordings (e.g. an accidental F9 tap).
     vad.enabled = true;
     # Waveform panel while recording. The gtk4 frontend isn't built by
@@ -166,6 +241,7 @@ in {
       Environment =
         ["VOXTYPE_OSD_QML_PATH=${voxtype.src}/quickshell"]
         ++ config.my.noiseFilter.serviceEnv
+        ++ lib.optional isFedoraDesktop "VOXTYPE_BEFORE_CAPTURE=${waitForEcho}"
         ++ lib.optional (!isNixos) "ALSA_PLUGIN_DIR=${pkgs.pipewire}/lib/alsa-lib";
       Restart = "on-failure";
       RestartSec = 3;

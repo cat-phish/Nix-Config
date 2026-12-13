@@ -1,0 +1,34 @@
+alias: Pause desktop Numen while Assist is active
+description: Suppress desktop voice commands while the Echo Show or either Echo Dot handles a request.
+triggers:
+  - trigger: state
+    entity_id:
+      - assist_satellite.vaca_amzn_echo_show_5_5391
+      - assist_satellite.echo_dot_3_e514bc_assist_satellite
+      - assist_satellite.echo_dot_2_84d87d_assist_satellite
+    to:
+      - listening
+      - processing
+      - responding
+      - idle
+      - unavailable
+      - unknown
+  - trigger: state
+    entity_id: switch.fedora_desktop_numen_assist_pause
+    from:
+      - unavailable
+      - unknown
+    to:
+      - "on"
+      - "off"
+actions:
+  - action: >-
+      {% set satellites = expand('assist_satellite.vaca_amzn_echo_show_5_5391',
+                                 'assist_satellite.echo_dot_3_e514bc_assist_satellite',
+                                 'assist_satellite.echo_dot_2_84d87d_assist_satellite') %}
+      {% set busy = satellites | selectattr('state', 'in', ['listening', 'processing', 'responding'])
+                               | selectattr('last_changed', 'gt', now() - timedelta(seconds=90)) | list %}
+      {{ 'switch.turn_on' if busy else 'switch.turn_off' }}
+    target:
+      entity_id: switch.fedora_desktop_numen_assist_pause
+mode: queued

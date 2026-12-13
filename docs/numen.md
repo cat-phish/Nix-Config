@@ -31,7 +31,7 @@ Numen runs as the `numen` systemd user service. It is **not** started at login. 
 | blue | starting (loading the model; not listening yet) |
 | green | running, awake |
 | amber with a "z" | running, asleep |
-| purple | running, ignoring speech after "Alexa" or "Hey Jarvis" |
+| purple | running, ignoring speech during an Assist session or after a local wake-word match |
 
 **Mod+Delete:** start / stop numen (the tray icon stays and shows the state).
 
@@ -97,7 +97,16 @@ swallows the rest of the utterance, such as "hey jarvis, turn off the lights". I
 after the wake word, Numen swallows the next utterance. It then runs `numen-mode ignore`,
 which loads `~/.config/numen/ignore.phrases` for 20 seconds before running `numen-mode restore`.
 While ignoring, either wake word said on its own restarts the timer. Sleep, wake, dictate
-and off cancel the timer. While asleep, Numen only listens for "wake up".
+and off cancel the timer. This local check also covers devices that don't report
+their listening state to Home Assistant.
+
+On Fedora desktop, Home Assistant pauses Numen when the Echo Show hears **Hey Jarvis**
+or either Echo Dot hears **Alexa**. The pause lasts through the spoken answer and
+ends when all three Assist satellites finish. An Assist pause takes over from the
+local 20-second timer and expires after 90 seconds without a new signal, so a dropped
+connection cannot leave Numen paused indefinitely. Sleep mode resumes as sleep,
+and Voxtype's **stop dictating** command stays available during the pause.
+[Home Assistant automation and Fedora switch](lnxlink.md#pause-numen-during-voice-assist)
 
 ## Dictation
 

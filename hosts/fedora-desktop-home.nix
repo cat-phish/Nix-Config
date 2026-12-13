@@ -56,11 +56,13 @@
   systemd.user.services.lnxlink = {
     Unit = {
       Description = "LNXLink desktop controls for Home Assistant";
-      After = ["dotool.service"];
+      # Withdraw the voice sensor before Numen stops during session shutdown.
+      After = ["dotool.service" "numen.service"];
       Wants = ["dotool.service"];
       PartOf = ["graphical-session.target"];
       ConditionPathExists = ["%h/.config/lnxlink/lnxlink.yaml"];
       ConditionFileNotEmpty = ["%h/.config/lnxlink/home-assistant.token"];
+      X-Restart-Triggers = ["${../dotfiles/.config/lnxlink/desktop_controls.py}"];
     };
     Service = {
       ExecStart = "%h/.local/bin/lnxlink -i -c %h/.config/lnxlink/lnxlink.yaml";

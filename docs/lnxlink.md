@@ -83,6 +83,9 @@ slider and keyboard mute changes faster feedback. Run
 | Night mode | `switch.fedora_desktop_night_mode` |
 | Speaker mute | `switch.fedora_desktop_speaker_mute` |
 | Head tracking | `switch.fedora_desktop_head_tracking` |
+| Numen Assist pause | `switch.fedora_desktop_numen_assist_pause` |
+| Voice activity | `binary_sensor.fedora_desktop_voice_activity` |
+| Voice input mode | `sensor.fedora_desktop_voice_input_mode` |
 
 Brightness reads VCP 10 over DDC/CI every 30 seconds and checks the hardware
 again after a slider change. The add-on uses the EDID from the same connectors
@@ -114,3 +117,46 @@ the same Fedora controller as the tray, keyboard, and Numen. The switch also
 reflects changes made on Fedora and turns off if the tracker releases the
 camera after detecting darkness or a capture error. Calibrate on Fedora first.
 [Head tracking setup](echo-show-camera-plan.md#hands-free-focus-on-fedora)
+
+## Pause Numen during voice Assist
+
+The [Home Assistant automation](home-assistant/numen-assist-pause.yaml) watches the
+Echo Show 5 and both Echo Dots. It turns the Fedora switch on while any of them is
+listening, processing, or responding. That stops Numen from acting on both the
+spoken request and the speaker's answer. The switch turns off once the last
+session ends. Numen also releases the pause after 90 seconds without a fresh
+signal in case Home Assistant or LNXLink loses the end of the session.
+
+To recreate the automation in Home Assistant, apply the Fedora configuration
+and wait for LNXLink to discover `switch.fedora_desktop_numen_assist_pause`.
+Create a new automation, choose **Edit in YAML**, and paste the linked file.
+If a satellite is replaced, update its entity ID in both the trigger and the
+action. With Numen awake, say **Hey Jarvis** to the Show or **Alexa** to either Dot.
+The switch should turn on as the speaker starts listening and turn off after the
+reply. Numen's tray should go from green to purple and back.
+
+## Pause Echo music during Fedora voice input
+
+The Voice Activity sensor turns on while Voxtype prepares to record or records,
+or while Numen is awake. It turns off when recording has ended and Numen is asleep
+or stopped. Voxtype checks the Echo before opening the microphone and gives the
+automation about one second to pause active playback. If nothing is playing,
+Voxtype starts without an added sleep.
+
+Home Manager restarts LNXLink when its desktop controls add-on changes so the
+service picks up the new behavior on switch.
+
+In Home Assistant, create a Text helper named `Desktop Voice Paused Player` with
+entity ID `input_text.desktop_voice_paused_player` and a maximum length of
+255. Create an automation using [this YAML](home-assistant/echo-voice-pause.yaml).
+It pauses the playing Music Assistant group that includes the Living Room Echo,
+including All Echos and Living Room/Kitchen Echos. It can also pause the Show's
+individual Music Assistant or VACA player. It remembers the player and media it
+paused. Some Music Assistant players report idle after a pause, so the automation
+also resumes an idle player when it still has that same media loaded.
+
+The Voice Input Mode sensor tells the automation whether Numen is awake or
+Voxtype is recording. If Numen keeps playback paused for 30 seconds, playback
+stays paused when Numen sleeps or stops. Use Play to resume manually. A desktop
+disconnect also cancels Numen's pending resume. Dictation on its own resumes
+playback when recording ends, regardless of its length.

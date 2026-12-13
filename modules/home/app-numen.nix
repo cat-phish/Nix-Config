@@ -2,6 +2,7 @@
 # Dictation is Voxtype, in app-dictation.nix (docs/dictation.md).
 {
   config,
+  host,
   lib,
   isNixos,
   pkgs,
@@ -17,6 +18,7 @@
   #   numen-mode dictating          listen only for "stop dictating" (dictate)
   #   numen-mode ignore [SECS]      ignore speech for SECS (default ${toString ignoreSeconds})
   #                                 after an Echo wake word, then restore
+  #   numen-mode assist-pause|assist-resume|assist-status  Home Assistant hold
   #   numen-mode pause              load nothing
   #   numen-mode restore            reload whatever the current mode is
   #   numen-mode status             print "awake", "asleep" or "ignoring"
@@ -78,61 +80,105 @@
     text = ''
       FLAG="''${XDG_RUNTIME_DIR:-/tmp}/numen-asleep"
       SLEEP_FILE="$HOME/.config/numen/sleep.phrases"
+      DICTATING_FLAG="''${XDG_RUNTIME_DIR:-/tmp}/numen-dictating"
       DICTATING_FILE="$HOME/.config/numen/dictating.phrases"
       IGNORE_FLAG="''${XDG_RUNTIME_DIR:-/tmp}/numen-ignoring"
       IGNORE_FILE="$HOME/.config/numen/ignore.phrases"
+      ASSIST_FLAG="''${XDG_RUNTIME_DIR:-/tmp}/numen-assist"
 
       numen_load() {
         pgrep -x numen >/dev/null || return 0
-        echo "load $*" | numenc || true
+        echo "load $*" | ${numen}/bin/numenc || true
       }
       load_awake() {
         # shellcheck disable=SC2086
         numen_load ''${NUMEN_PHRASES:-"$HOME"/.config/numen/phrases/*.phrases}
       }
-      notify() { (notify-send -a Numen -t 1500 "Numen" "$1" || true) & }
+      notify() { (notify-send -a Numen -t 1500 "Numen" "$1" || true) 9>&- & }
 
-      # The flag holds the PID of the numen instance that was put to sleep, so
-      # a restarted numen (which always starts awake) is never treated as asleep.
+      # Flags belong to the instance that loaded the corresponding grammar.
       numen_pid() { pgrep -xo numen || true; }
-      asleep() { [ -f "$FLAG" ] && [ -n "$(numen_pid)" ] && [ "$(cat "$FLAG")" = "$(numen_pid)" ]; }
-      # The ignore flag holds "<numen pid> <timer token>". Any other mode change
-      # removes it, so a pending timer never undoes a later sleep/wake/dictate.
-      ignoring() { [ -f "$IGNORE_FLAG" ] && [ -n "$(numen_pid)" ] && [ "$(cut -d' ' -f1 "$IGNORE_FLAG")" = "$(numen_pid)" ]; }
-      end_ignore() { rm -f "$IGNORE_FLAG"; }
+      active_flag() { [ -f "$1" ] && [ -n "$(numen_pid)" ] && [ "$(cut -d' ' -f1 "$1")" = "$(numen_pid)" ]; }
+      load_mode() {
+        if active_flag "$DICTATING_FLAG"; then numen_load "$DICTATING_FILE"
+        elif active_flag "$ASSIST_FLAG"; then numen_load
+        elif active_flag "$FLAG"; then numen_load "$SLEEP_FILE"
+        elif active_flag "$IGNORE_FLAG"; then numen_load "$IGNORE_FILE"
+        else load_awake; fi
+      }
 
+      # Mode changes and timeout callbacks must update the flags and grammar in order.
       case "''${1:-status}" in
-        sleep) end_ignore; numen_pid >"$FLAG"; numen_load "$SLEEP_FILE"; notify "Asleep (say \"${wakePhrase}\")" ;;
-        wake) end_ignore; rm -f "$FLAG"; load_awake; notify "Awake" ;;
-        toggle) if asleep; then "$0" wake; else "$0" sleep; fi ;;
+        on|power) ;;
+        *) exec 9>"''${XDG_RUNTIME_DIR:-/tmp}/numen-mode.lock"; flock 9 ;;
+      esac
+
+      start_timeout() {
+        local token
+        token="$$.$(date +%s%N)"
+        echo "$(numen_pid) $token" >"$1"
+        # Detach from phrase processing and release the lock in the child.
+        # shellcheck disable=SC2016
+        setsid sh -c 'sleep "$1"; exec "$2" "$3" "$4"' \
+          _ "$2" "$0" "$3" "$token" 9>&- >/dev/null 2>&1 &
+      }
+      expire() {
+        if [ -f "$1" ] && [ "$(cut -d' ' -f2 "$1")" = "$2" ]; then
+          rm -f "$1"
+          load_mode
+        fi
+      }
+
+      mode="''${1:-status}"
+      if [ "$mode" = toggle ]; then
+        if active_flag "$FLAG"; then mode="wake"; else mode="sleep"; fi
+      fi
+
+      case "$mode" in
+        sleep) rm -f "$IGNORE_FLAG" "$DICTATING_FLAG"; numen_pid >"$FLAG"; load_mode; notify "Asleep (say \"${wakePhrase}\")" ;;
+        wake) rm -f "$FLAG" "$IGNORE_FLAG" "$DICTATING_FLAG"; load_mode; notify "Awake" ;;
         pause) numen_load ;;
-        dictating) end_ignore; numen_load "$DICTATING_FILE" ;;
-        restore)
-          if asleep; then numen_load "$SLEEP_FILE"
-          elif ignoring; then numen_load "$IGNORE_FILE"
-          else load_awake; fi
-          ;;
-        # Asleep already ignores everything but "wake up"; leave it alone.
+        dictating) rm -f "$IGNORE_FLAG"; numen_pid >"$DICTATING_FLAG"; load_mode ;;
+        restore) rm -f "$DICTATING_FLAG"; load_mode ;;
         ignore)
-          asleep && exit 0
           [ -n "$(numen_pid)" ] || exit 0
-          ignoring || { numen_load "$IGNORE_FILE"; notify "Ignoring speech"; }
-          token="$$.$(date +%s%N)"
-          echo "$(numen_pid) $token" >"$IGNORE_FLAG"
-          secs=''${2:-${toString ignoreSeconds}}
-          # Detached: when run from a phrase, numen waits for its children.
-          # shellcheck disable=SC2016
-          setsid sh -c '
-            sleep "$1"
-            if [ "$(cut -d" " -f2 "$2" 2>/dev/null)" = "$3" ]; then
-              rm -f "$2"; exec "$4" restore
-            fi' _ "$secs" "$IGNORE_FLAG" "$token" "$0" >/dev/null 2>&1 &
+          if active_flag "$FLAG" || active_flag "$DICTATING_FLAG" || active_flag "$ASSIST_FLAG"; then exit 0; fi
+          if ! active_flag "$IGNORE_FLAG"; then
+            numen_load "$IGNORE_FILE"
+            notify "Ignoring speech"
+          fi
+          start_timeout "$IGNORE_FLAG" "''${2:-${toString ignoreSeconds}}" ignore-expired
           ;;
-        status) if asleep; then echo asleep; elif ignoring; then echo ignoring; else echo awake; fi ;;
+        assist-pause)
+          [ -n "$(numen_pid)" ] || exit 0
+          if ! active_flag "$ASSIST_FLAG"; then
+            # A confirmed Assist session takes over from the local wake-word timer.
+            rm -f "$IGNORE_FLAG"
+            start_timeout "$ASSIST_FLAG" 90 assist-expired
+            load_mode
+          else
+            start_timeout "$ASSIST_FLAG" 90 assist-expired
+          fi
+          ;;
+        assist-resume)
+          if active_flag "$ASSIST_FLAG"; then
+            rm -f "$ASSIST_FLAG"
+            load_mode
+          fi
+          ;;
+        assist-status) if active_flag "$ASSIST_FLAG"; then echo ON; else echo OFF; fi ;;
+        assist-expired) expire "$ASSIST_FLAG" "$2" ;;
+        ignore-expired) expire "$IGNORE_FLAG" "$2" ;;
+        awake-status) if [ -n "$(numen_pid)" ] && ! active_flag "$FLAG"; then echo ON; else echo OFF; fi ;;
+        status)
+          if active_flag "$FLAG"; then echo asleep
+          elif active_flag "$ASSIST_FLAG" || active_flag "$IGNORE_FLAG"; then echo ignoring
+          else echo awake; fi
+          ;;
         # Quit numen (the tray icon stays). --no-block: when run from a numen
         # phrase, this process is in numen's cgroup and gets killed by the stop.
         off)
-          rm -f "$FLAG"; end_ignore
+          rm -f "$FLAG" "$DICTATING_FLAG" "$IGNORE_FLAG" "$ASSIST_FLAG"
           if systemctl --user is-active --quiet numen; then
             systemctl --user --no-block stop numen
           elif pkill -x numen; then
@@ -155,7 +201,7 @@
           ;;
         # Start numen if it isn't running, otherwise quit it (Mod+Delete). The tray stays.
         power) if pgrep -x numen >/dev/null; then "$0" off; else "$0" on; fi ;;
-        *) echo "usage: numen-mode [sleep|wake|toggle|dictating|ignore|pause|restore|status|on|off|power]" >&2; exit 2 ;;
+        *) echo "usage: numen-mode [sleep|wake|toggle|dictating|ignore|pause|restore|assist-pause|assist-resume|assist-status|awake-status|status|on|off|power]" >&2; exit 2 ;;
       esac
     '';
   };
@@ -172,6 +218,10 @@
 in {
   config = {
     home.packages = [numen numen-mode numen-tray];
+
+    systemd.user.services.lnxlink = lib.mkIf (host == "fedora-desktop") {
+      Service.Environment = ["NUMEN_MODE_CONTROL=${numen-mode}/bin/numen-mode"];
+    };
 
     # numen itself. No Install section: it's never started automatically, only
     # from the tray (or `systemctl --user start numen`). Inherits the user

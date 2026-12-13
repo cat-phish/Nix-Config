@@ -19,6 +19,12 @@ the bottom of the screen while recording. The text is typed about half a second 
 A recording stops by itself after 10 minutes and types what it has. Filler words (uh, um...)
 are dropped, and recordings with no speech (an accidental F9 tap) are thrown away.
 
+On Fedora desktop, Voxtype pauses playing desktop media before opening the mic.
+If the Living Room Echo or one of its groups is playing, Voxtype waits up to
+about one second for Home Assistant to confirm it has paused. When nothing is
+playing, there is no added sleep. Wait for the start beep before speaking. Press
+Mod+D again while waiting to cancel a pending start.
+
 The 2 s pause stop only applies to recordings started with Mod+D or by voice
 (`external_trigger_silence_timeout_secs`); push-to-talk records until you let go.
 For a while it was 4 s, because on the laptop the -15 dBFS threshold (needed to get above its
@@ -90,6 +96,10 @@ The nixpkgs package is overridden in `app-dictation.nix`:
   Newer nixpkgs has the fix, so drop them after a flake update.
 - **`ALSA_PLUGIN_DIR` on Fedora.** Without it, Nix alsa-lib can't load dnf's PipeWire plugin and
   recording fails with `snd_pcm_open` errors.
+- **Echo playback on Fedora desktop.** Voxtype's output hook runs after the mic opens.
+  The desktop build checks Echo playback before capture and reports `preparing` so
+  LNXLink can ask Home Assistant to pause it. Dictation proceeds if Home Assistant
+  is unreachable. [LNXLink voice activity](lnxlink.md#pause-echo-music-during-fedora-voice-input)
 
 Because of the overrides, Voxtype is compiled from source (about 10 minutes). The Rust build can
 run a laptop out of memory; if it gets killed, build with `--max-jobs 1 --cores 4`.

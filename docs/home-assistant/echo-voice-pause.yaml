@@ -1,0 +1,103 @@
+alias: Pause Living Room Echo while desktop voice input is active
+description: Pause the Living Room Echo or its active Music Assistant group while Voxtype records or Numen is awake.
+triggers:
+  - trigger: state
+    entity_id: sensor.fedora_desktop_voice_input_mode
+    to:
+      - numen
+      - dictation
+  - trigger: state
+    entity_id: sensor.fedora_desktop_voice_input_mode
+    to: unavailable
+    id: disconnected
+  - trigger: template
+    value_template: >-
+      {% set player = states('input_text.desktop_voice_paused_player').split('|', 1)[0] %}
+      {{ is_state('sensor.fedora_desktop_voice_input_mode', 'idle')
+         and player.startswith('media_player.') and has_value(player) }}
+  - trigger: homeassistant
+    event: start
+variables:
+  voice: sensor.fedora_desktop_voice_input_mode
+  memory: input_text.desktop_voice_paused_player
+  show: media_player.vaca_amzn_echo_show_5_5391_sendspin_player
+  vaca: media_player.vaca_amzn_echo_show_5_5391_media_player
+  numen_resume_seconds: 30
+actions:
+  - variables:
+      playback: "{{ states(memory) }}"
+      paused_player: "{{ playback.split('|', 1)[0] }}"
+      resume_until: "{{ playback.split('|', 2)[2] | default(0) | float(0) }}"
+      input_mode: "{{ states(voice) }}"
+      now_seconds: "{{ as_timestamp(now()) }}"
+      numen_deadline: >-
+        {{ as_timestamp(states[voice].last_changed, now_seconds) + numen_resume_seconds if input_mode == 'numen' else 0 }}
+  - choose:
+      - conditions: >-
+          {{ input_mode in ('numen', 'dictation') and states[memory] is not none
+             and paused_player in ('', 'unknown') }}
+        sequence:
+          - variables:
+              player: >-
+                {% set group = states.media_player
+                  | selectattr('state', 'eq', 'playing')
+                  | selectattr('attributes.mass_player_type', 'defined')
+                  | selectattr('attributes.mass_player_type', 'eq', 'group')
+                  | selectattr('attributes.group_members', 'defined')
+                  | selectattr('attributes.group_members', 'contains', show)
+                  | map(attribute='entity_id') | first | default('') %}
+                {{ group or (show if is_state(show, 'playing') else '')
+                         or (vaca if is_state(vaca, 'playing') else '') }}
+          - condition: template
+            value_template: "{{ player != '' }}"
+          - variables:
+              media: "{{ state_attr(player, 'media_content_id') or state_attr(player, 'media_title') }}"
+          - action: media_player.media_pause
+            target:
+              entity_id: "{{ player }}"
+          - action: input_text.set_value
+            target:
+              entity_id: "{{ memory }}"
+            data:
+              value: "{{ player ~ '|' ~ (sha256(media | string) if media else '') ~ '|' ~ numen_deadline }}"
+          - wait_template: "{{ states(player) in ('paused', 'idle') }}"
+            timeout: 4
+      - conditions: >-
+          {{ resume_until > 0 and (input_mode == 'unavailable'
+             or (trigger is defined and trigger.id == 'disconnected')) }}
+        sequence:
+          - action: input_text.set_value
+            target:
+              entity_id: "{{ memory }}"
+            data:
+              value: ""
+      - conditions: >-
+          {{ paused_player.startswith('media_player.')
+             and ((input_mode == 'numen' and resume_until == 0)
+               or (input_mode == 'dictation' and 0 < resume_until and now_seconds < resume_until)) }}
+        sequence:
+          - action: input_text.set_value
+            target:
+              entity_id: "{{ memory }}"
+            data:
+              value: "{{ (playback.split('|', 2)[:2] | join('|')) ~ '|' ~ numen_deadline }}"
+      - conditions: >-
+          {{ input_mode == 'idle' and paused_player.startswith('media_player.')
+             and has_value(paused_player) }}
+        sequence:
+          - if: >-
+              {% set media = state_attr(paused_player, 'media_content_id') or state_attr(paused_player, 'media_title') %}
+              {% set expected = playback.split('|', 2)[1] | default('') %}
+              {{ (resume_until == 0 or now_seconds < resume_until)
+                 and ((is_state(paused_player, 'paused') and not expected)
+                   or (states(paused_player) in ('paused', 'idle') and media and sha256(media | string) == expected)) }}
+            then:
+              - action: media_player.media_play
+                target:
+                  entity_id: "{{ paused_player }}"
+          - action: input_text.set_value
+            target:
+              entity_id: "{{ memory }}"
+            data:
+              value: ""
+mode: queued
