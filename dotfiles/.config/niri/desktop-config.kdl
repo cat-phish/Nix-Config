@@ -72,13 +72,13 @@ workspace "terminal" {
 workspace "org-mode" {
   open-on-output "DP-2"
 }
-workspace "calendar" {
-  open-on-output "DP-2"
-}
 workspace "passwords" {
   open-on-output "DP-2"
 }
 workspace "utilities" {
+  open-on-output "DP-2"
+}
+workspace "xwayland-video-bridge" {
   open-on-output "DP-2"
 }
 workspace "chat" {
@@ -90,7 +90,7 @@ workspace "music" {
 
 // Fix column order on the org-mode and terminal workspaces once their apps have loaded (any order).
 // Run one after the other: the script moves windows by focusing them, so two at once would race.
-spawn-sh-at-startup "~/.config/niri/scripts/arrange-columns.sh org-mode Emacs chrome-code.rockhopper-paradise.ts.net__-Default futo-notes-tauri; ~/.config/niri/scripts/arrange-columns.sh terminal herdr-app kitty"
+spawn-sh-at-startup "~/.config/niri/scripts/arrange-columns.sh org-mode dev.duxlabs.calendar Emacs chrome-code.rockhopper-paradise.ts.net__-Default futo-notes-tauri; ~/.config/niri/scripts/arrange-columns.sh terminal herdr-app kitty"
 
 // Named Workspace Rules
 // main monitor
@@ -126,7 +126,7 @@ window-rule {
 }
 window-rule {
   match at-startup=true app-id=r#"^(dev\.duxlabs\.calendar|com\.danklinux\.dankcalendar)$"#
-  open-on-workspace "calendar"
+  open-on-workspace "org-mode"
   open-maximized true
   open-focused false
 }
@@ -146,7 +146,7 @@ window-rule {
 }
 window-rule {
   match at-startup=true app-id=r#"xwaylandvideobridge$"#
-  open-on-workspace "utilities"
+  open-on-workspace "xwayland-video-bridge"
   open-maximized false
   open-focused false
 }

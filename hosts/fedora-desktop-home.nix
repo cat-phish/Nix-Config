@@ -56,8 +56,9 @@
   systemd.user.services.lnxlink = {
     Unit = {
       Description = "LNXLink desktop controls for Home Assistant";
+      # Order after the session target to avoid a startup cycle through dotool.
       # Withdraw the voice sensor before Numen stops during session shutdown.
-      After = ["dotool.service" "numen.service"];
+      After = ["graphical-session.target" "dotool.service" "numen.service"];
       Wants = ["dotool.service"];
       PartOf = ["graphical-session.target"];
       ConditionPathExists = ["%h/.config/lnxlink/lnxlink.yaml"];

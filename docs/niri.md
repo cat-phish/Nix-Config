@@ -19,8 +19,12 @@ apps to open on a named workspace and moves them into that left-to-right order, 
 apps finish loading in random order. Each host's `*-config.kdl` calls it for the `org-mode`
 workspace:
 
-- Desktop: Emacs (org mode), Dev Dashboard, then FUTO Notes. Dux Calendar has its own `calendar` workspace.
+- Desktop: Dux Calendar, Emacs (Org Mode), Dev Dashboard, then FUTO Notes.
 - Laptop: Emacs (org mode), Dev Dashboard, FUTO Notes, then Dux Calendar.
+
+On the desktop's left monitor, `passwords` sits immediately below `org-mode`.
+Konsole starts on `utilities` below `passwords`, and XWayland Video Bridge has
+its own workspace below `utilities`.
 
 Dev Dashboard starts at login in Chromium app mode, which hides the tabs and address bar.
 niri opens it as a maximized column on `org-mode` so the DMS panel and normal gaps stay
