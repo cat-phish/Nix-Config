@@ -71,6 +71,7 @@
       }
     ];
     packages = [
+      "com.github.paolostivanin.OTPClient"
       "com.usebottles.bottles"
       "tv.kodi.Kodi"
     ];

@@ -34,6 +34,11 @@ The buffer is raised from 64 MiB to 512 MiB (it uses up to that much RAM while d
   aren't trusted.
 - **NixOS:** set by `nix.settings.download-buffer-size` in `configuration.nix`.
 
+## Flatpaks
+
+Home Manager installs OTPClient from Flathub on the desktop and laptop for managing
+two-factor authentication codes.
+
 ## AppImages
 
 `update-system` downloads and updates the AppImages listed in
