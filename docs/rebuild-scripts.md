@@ -34,6 +34,13 @@ The buffer is raised from 64 MiB to 512 MiB (it uses up to that much RAM while d
   aren't trusted.
 - **NixOS:** set by `nix.settings.download-buffer-size` in `configuration.nix`.
 
+## Desktop apps
+
+Home Manager installs Thunderbird from Nixpkgs on the desktop and laptop for email.
+
+On both Fedora hosts, Home Manager installs scrcpy from Nixpkgs for mirroring and controlling
+Android devices. Run `scrcpy` with USB debugging enabled on the connected device.
+
 ## Flatpaks
 
 Home Manager installs OTPClient from Flathub on the desktop and laptop for managing

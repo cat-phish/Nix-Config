@@ -18,6 +18,7 @@
       discord
       kdePackages.konversation
       teams-for-linux
+      thunderbird
       # zoom
     ])
     ++ (with pkgs-stable; [

@@ -1,6 +1,7 @@
 {pkgs, ...}: {
   imports = [
     ../modules/home/desktop-niri.nix
+    ../modules/home/android-tools.nix
     ../modules/rclone/rclone-gdrivedesk.nix
     ../modules/rclone/rclone-mediaserversmb.nix
     # ../modules/rclone/rclone-hetzner.nix
