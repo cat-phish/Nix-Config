@@ -36,6 +36,15 @@ The dashboard stores its session in a dedicated Chromium profile at
 `${XDG_DATA_HOME:-$HOME/.local/share}/chromium/dev-dashboard`. If you were signed in through
 the old Firefox kiosk profile, you may need to sign in again on first launch.
 
+That profile is separate from your normal Chromium profile, so it doesn't share its
+extensions. `programs.chromium.extensions` can't help here because it only installs into the
+default profile. Instead, `desktop-niri.nix` writes
+`chromium/dev-dashboard/External Extensions/<id>.json` under `XDG_DATA_HOME`. Chromium reads
+that folder inside whatever `--user-data-dir` it's given, and uses it to install Vimium C
+(`hfjbmagddngcpeloejdejnfgbamkjaeg`) from the Web Store on the next launch. To add another
+extension, add another file there named after its Web Store ID. Vimium C settings aren't
+synced, so export/import them from your main profile if you've customized them.
+
 The same script puts herdr-app left of kitty on the `terminal` workspace (both hosts). herdr-app is
 started by `spawn-at-startup "herdr-app"` in the shared `config.kdl` and sent to `terminal`
 (maximized, unfocused) by a window rule in each host config, so herdr is ready next to kitty after

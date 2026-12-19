@@ -100,6 +100,11 @@ in {
       EnvironmentFile=-%h/.ssh/dms.env
     '';
 
+    # Chromium reads External Extensions from its --user-data-dir, so programs.chromium.extensions
+    # (default profile only) can't reach the Dev Dashboard profile. Installs Vimium C there.
+    xdg.dataFile."chromium/dev-dashboard/External Extensions/hfjbmagddngcpeloejdejnfgbamkjaeg.json".text =
+      builtins.toJSON {external_update_url = "https://clients2.google.com/service/update2/crx";};
+
     # Launcher entries for Dev Dashboard and DMS Settings (Vicinae, fuzzel...).
     # DMS ships none: its own .desktop
     # files are NoDisplay. To add a page, put `<tab> = "<Title>";` in `pages`; list the tab IDs
