@@ -26,6 +26,12 @@ On the desktop's left monitor, `passwords` sits immediately below `org-mode`.
 Konsole starts on `utilities` below `passwords`, and XWayland Video Bridge has
 its own workspace below `utilities`.
 
+Keyguard replaces KeePassXC as the password manager and is installed from Flathub.
+It starts on login and opens maximized on the desktop’s `passwords` workspace,
+or in a half-width column on the laptop’s `utilities` workspace. `Mod+P` and the
+KMonad password-manager shortcut focus its existing window or start it if needed.
+niri blocks its window from screen capture, as it did for KeePassXC.
+
 Dev Dashboard starts at login in Chromium app mode, which hides the tabs and address bar.
 niri opens it as a maximized column on `org-mode` so the DMS panel and normal gaps stay
 visible. The startup command and the Vicinae **Dev Dashboard** entry share the launcher in

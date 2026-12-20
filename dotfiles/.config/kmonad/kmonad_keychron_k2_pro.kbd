@@ -199,7 +199,7 @@ testing te
    w3 (tap-hold 200 C-A-3 C-M-A-3) ;; switch to screen 3, move window to screen 3
 
    ;; altcuts
-   pwd (cmd-button "source ~/.scripts/xdotool/xdo_keepass_handler.sh") ;; focus keepassxc
+   pwd (cmd-button "~/.config/niri/scripts/focus_keyguard.sh") ;; focus Keyguard
    tup (cmd-button "tmux send-keys -t display2 Up Up Up")  ;; tmux up
    tdn (cmd-button "tmux send-keys -t display2 Down Down Down")  ;; tmux down
    tscu (cmd-button "tmux send-keys -t display2 C-u")  ;; tmux ctrl-u

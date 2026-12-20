@@ -37,7 +37,6 @@
       httpie # http api tool
       # htop
       htop-vim
-      keepassxc
       librewolf
       localsend
       lshw # list detailed hardware information
@@ -134,6 +133,7 @@
       #   appId = "com.brave.Browser";
       #   origin = "flathub";
       # }
+      "com.artemchep.keyguard"
       "im.nheko.Nheko"
       "one.ablaze.floorp" # trying it out; removed from nixpkgs
     ];

@@ -210,7 +210,7 @@
 
 
    ;; altcuts layer aliases
-   pwd (cmd-button "source ~/.scripts/xdotool/xdo_keepass_handler.sh") ;; focus keepassxc
+   pwd (cmd-button "~/.config/niri/scripts/focus_keyguard.sh") ;; focus Keyguard
 
    ;; Numpad modifiers
    nlck (tap-hold 150 A-tab nlck)

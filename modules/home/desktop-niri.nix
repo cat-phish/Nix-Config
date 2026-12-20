@@ -74,7 +74,7 @@ in {
           source = ../../dotfiles/.config/niri/scripts/arrange-columns.sh;
           executable = true;
         };
-        ".config/niri/scripts/focus_keepassxc.sh".source = ../../dotfiles/.config/niri/scripts/focus_keepassxc.sh;
+        ".config/niri/scripts/focus_keyguard.sh".source = ../../dotfiles/.config/niri/scripts/focus_keyguard.sh;
         ".config/niri/scripts/dev-dashboard".source = launchDevDashboard;
         ".config/niri/scripts/portrait-columns".source = pkgs.writeShellScript "portrait-columns" ''
           exec ${lib.getExe pkgs.python3} ${../../dotfiles/.config/niri/scripts/portrait-columns.py} "$@"

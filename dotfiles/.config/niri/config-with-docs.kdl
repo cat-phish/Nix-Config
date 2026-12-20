@@ -9,7 +9,7 @@ include "device-config.kdl"
 
 spawn-at-startup "dropbox"
 spawn-sh-at-startup "konsole -e dgop"
-spawn-at-startup "keepassxc"
+spawn-at-startup "flatpak" "run" "com.artemchep.keyguard"
 spawn-at-startup "discord"
 spawn-at-startup "konversation"
 spawn-at-startup "zen-beta" "--name" "zen-beta"
@@ -363,7 +363,7 @@ window-rule {
 // Example: block out two password managers from screen capture.
 // (This example rule is commented out with a "/-" in front.)
 window-rule {
-    match app-id=r#"^org\.keepassxc\.KeePassXC$"#
+    match app-id=r#"^(org\.keepassxc\.KeePassXC|com\.artemchep\.keyguard|com-artemchep-keyguard-MainKt)$"#
     // match app-id=r#"^org\.gnome\.World\.Secrets$"#
 
     block-out-from "screen-capture"

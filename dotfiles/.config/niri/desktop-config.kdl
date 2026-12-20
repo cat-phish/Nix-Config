@@ -131,7 +131,7 @@ window-rule {
   open-focused false
 }
 window-rule {
-  match at-startup=true app-id=r#"^org\.keepassxc\.KeePassXC$"#
+  match app-id=r#"^(com\.artemchep\.keyguard|com-artemchep-keyguard-MainKt)$"#
   open-on-workspace "passwords"
   open-maximized true
   // default-column-width { proportion 0.50; }

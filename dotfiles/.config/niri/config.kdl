@@ -10,7 +10,7 @@ include optional=true "head-tracking.kdl"
 
 // spawn-at-startup "dropbox"
 spawn-sh-at-startup "konsole -e dgop"
-spawn-at-startup "keepassxc"
+spawn-at-startup "flatpak" "run" "com.artemchep.keyguard"
 // stderr kept so startup crashes can be diagnosed (overwritten each login)
 spawn-sh-at-startup "nm-online -q -t 120; discord --enable-logging=stderr > ~/.cache/discord-startup.log 2>&1"
 spawn-at-startup "konversation"
@@ -171,7 +171,7 @@ window-rule {
 }
 // Block out password managers from screen capture.
 window-rule {
-    match app-id=r#"^org\.keepassxc\.KeePassXC$"#
+    match app-id=r#"^(org\.keepassxc\.KeePassXC|com\.artemchep\.keyguard|com-artemchep-keyguard-MainKt)$"#
     // match app-id=r#"^org\.gnome\.World\.Secrets$"#
     block-out-from "screen-capture"
     // Use this instead if you want them visible on third-party screenshot tools.
@@ -260,7 +260,7 @@ binds {
     Mod+U  { focus-workspace "utilities"; }
     Mod+O  { focus-workspace "org-mode"; }
     // Mod+P  { focus-workspace "passwords"; }
-    Mod+P { spawn-sh "~/.config/niri/scripts/focus_keepassxc.sh"; }
+    Mod+P { spawn-sh "~/.config/niri/scripts/focus_keyguard.sh"; }
     Mod+X hotkey-overlay-title="Tailscale: Toggle Exit Node" { spawn-sh "~/.config/niri/scripts/tailscale-exit-node.sh toggle"; }
     Mod+Shift+X hotkey-overlay-title="Tailscale: Pick Exit Node" { spawn-sh "~/.config/niri/scripts/tailscale-exit-node.sh pick"; }
     Mod+C  { focus-workspace "chat"; }

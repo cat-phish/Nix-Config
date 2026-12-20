@@ -161,7 +161,7 @@
    sch (tap-macro C-M-1 C-S-9 :delay 100)
    soc (tap-macro C-M-1 C-S-9 C-down :delay 100)
    srv (tap-macro C-M-1 C-S-9 C-down C-down :delay 100)
-   pwd (cmd-button "source ~/.scripts/xdotool/xdo_keepass_handler.sh") ;; focus keepassxc
+   pwd (cmd-button "~/.config/niri/scripts/focus_keyguard.sh") ;; focus Keyguard
    ;; eml (tap-hold 200 (tap-macro C-M-1 C-S-1 :delay 200) (tap-macro C-M-1 C-S-1 C-S-1 :delay 200))
    ;; msg (tap-hold 200 (tap-macro C-M-1 C-S-2 :delay 200) (tap-macro C-M-1 C-S-2 C-S-2 :delay 200))
    ;; dis (tap-hold 200 (tap-macro C-M-1 C-S-3 :delay 200) (tap-macro C-M-1 C-S-3 C-S-3 :delay 200))
@@ -171,7 +171,7 @@
    ;; sch (tap-hold 200 (tap-macro C-M-1 C-S-7 :delay 200) (tap-macro C-M-1 C-S-7 C-S-7 :delay 200))
    ;; soc (tap-hold 200 (tap-macro C-M-1 C-S-8 :delay 200) (tap-macro C-M-1 C-S-8 C-S-8 :delay 200))
    ;; srv (tap-hold 200 (tap-macro C-M-1 C-S-9 :delay 200) (tap-macro C-M-1 C-S-9 C-S-9 :delay 200))
-   kpss (cmd-button "source ~/.scripts/xdotool/xdo_keepass_handler.sh")
+   kpss (cmd-button "~/.config/niri/scripts/focus_keyguard.sh")
    dbf C-M-4
    pod C-M-4
    yt C-M-4
