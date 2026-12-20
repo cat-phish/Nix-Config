@@ -59,6 +59,8 @@ window-rule {
 }
 window-rule {
   match app-id=r#"^(com\.artemchep\.keyguard|com-artemchep-keyguard-MainKt)$"#
+  // Java can report a coroutine worker as the X11 window class.
+  match title="^Keyguard$"
   open-on-workspace "utilities"
   open-maximized false
   default-column-width { proportion 0.50; }

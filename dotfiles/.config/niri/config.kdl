@@ -172,6 +172,8 @@ window-rule {
 // Block out password managers from screen capture.
 window-rule {
     match app-id=r#"^(org\.keepassxc\.KeePassXC|com\.artemchep\.keyguard|com-artemchep-keyguard-MainKt)$"#
+    // Java can report a coroutine worker as the X11 window class.
+    match title="^Keyguard$"
     // match app-id=r#"^org\.gnome\.World\.Secrets$"#
     block-out-from "screen-capture"
     // Use this instead if you want them visible on third-party screenshot tools.
