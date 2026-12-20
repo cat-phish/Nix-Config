@@ -32,6 +32,12 @@ or in a half-width column on the laptop’s `utilities` workspace. `Mod+P` and t
 KMonad password-manager shortcut focus its existing window or start it if needed.
 niri blocks its window from screen capture, as it did for KeePassXC.
 
+`rbw` is also installed through Nix for command-line access to Vaultwarden.
+Set your server URL and account email locally with `rbw config set base_url
+https://vaultwarden.example.com` and `rbw config set email you@example.com`,
+then run `rbw login` to authenticate and `rbw sync` to download the vault.
+Use your actual server URL and email in place of the examples.
+
 Dev Dashboard starts at login in Chromium app mode, which hides the tabs and address bar.
 niri opens it as a maximized column on `org-mode` so the DMS panel and normal gaps stay
 visible. The startup command and the Vicinae **Dev Dashboard** entry share the launcher in

@@ -51,6 +51,7 @@
       pastel # cli color picker
       pinta
       qdirstat
+      rbw # Bitwarden/Vaultwarden command-line client
       rclone
       rofi
       # rpi-imager # crashes
