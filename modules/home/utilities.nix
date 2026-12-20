@@ -86,8 +86,17 @@
 
   programs.zen-browser = {
     enable = true;
-    setAsDefaultBrowser = false;
+    setAsDefaultBrowser = true;
   };
+
+  # Preserve other GUI-managed MIME associations in the writable mimeapps.list.
+  home.activation.zenDefaultBrowser = lib.hm.dag.entryAfter ["installPackages"] ''
+    run ${pkgs.xdg-utils}/bin/xdg-mime default zen-beta.desktop \
+      x-scheme-handler/http x-scheme-handler/https x-scheme-handler/chrome \
+      x-scheme-handler/about x-scheme-handler/unknown text/html application/xhtml+xml \
+      application/x-extension-htm application/x-extension-html application/x-extension-shtml \
+      application/x-extension-xht application/x-extension-xhtml
+  '';
 
   # Fedora's launcher uses /usr/bin directly, bypassing the Nix wrapper.
   xdg.desktopEntries.chromium-browser = lib.mkIf (!isNixos) {

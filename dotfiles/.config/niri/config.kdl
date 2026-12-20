@@ -14,7 +14,7 @@ spawn-at-startup "keepassxc"
 // stderr kept so startup crashes can be diagnosed (overwritten each login)
 spawn-sh-at-startup "nm-online -q -t 120; discord --enable-logging=stderr > ~/.cache/discord-startup.log 2>&1"
 spawn-at-startup "konversation"
-spawn-at-startup "firefox"
+spawn-at-startup "zen-beta" "--name" "zen-beta"
 spawn-sh-at-startup "~/.config/niri/scripts/dev-dashboard --startup"
 spawn-at-startup "kitty"
 spawn-at-startup "herdr-app"
@@ -148,9 +148,9 @@ window-rule {
     open-maximized-to-edges false
     open-maximized true
 }
-// Open ordinary Firefox windows as full-width columns with the panel visible.
+// Open ordinary Zen windows as full-width columns with the panel visible.
 window-rule {
-    match app-id=r#"firefox$"#
+    match app-id="^zen-beta$"
     exclude title="^Picture-in-Picture$"
     open-maximized true
     open-maximized-to-edges false
@@ -164,12 +164,9 @@ window-rule {
     open-maximized-to-edges false
     open-fullscreen false
 }
-// Open the Firefox picture-in-picture player as floating by default.
+// Open the Zen picture-in-picture player as floating by default.
 window-rule {
-    // This app-id regular expression will work for both:
-    // - host Firefox (app-id is "firefox")
-    // - Flatpak Firefox (app-id is "org.mozilla.firefox")
-    match app-id=r#"firefox$"# title="^Picture-in-Picture$"
+    match app-id="^zen-beta$" title="^Picture-in-Picture$"
     open-floating true
 }
 // Block out password managers from screen capture.

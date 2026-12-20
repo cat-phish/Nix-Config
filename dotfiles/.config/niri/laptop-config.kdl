@@ -82,7 +82,7 @@ window-rule {
     open-focused false
 }
 window-rule {
-    match at-startup=true app-id=r#"firefox$"#
+    match at-startup=true app-id="^zen-beta$"
     exclude title="^Picture-in-Picture$"
     open-on-workspace "browser"
 }

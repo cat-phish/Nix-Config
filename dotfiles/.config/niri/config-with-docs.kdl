@@ -12,7 +12,7 @@ spawn-sh-at-startup "konsole -e dgop"
 spawn-at-startup "keepassxc"
 spawn-at-startup "discord"
 spawn-at-startup "konversation"
-spawn-at-startup "firefox"
+spawn-at-startup "zen-beta" "--name" "zen-beta"
 spawn-at-startup "kitty"
 spawn-sh-at-startup "python ~/.python-scripts/wireguard-tray.py"
 spawn-sh-at-startup "emacs ~/org/main/Tasks.org"
@@ -344,21 +344,18 @@ window-rule {
 //     open-maximized true
 // }
 
-// Firefox window rules
-// window-rule {
-//     // This app-id regular expression will work for both:
-//     // - host Firefox (app-id is "firefox")
-//     // - Flatpak Firefox (app-id is "org.mozilla.firefox")
-//     match app-id=r#"firefox$"#
-//     open-maximized true
-// }
-
-// Open the Firefox picture-in-picture player as floating by default.
+// Open ordinary Zen windows as full-width columns with the panel visible.
 window-rule {
-    // This app-id regular expression will work for both:
-    // - host Firefox (app-id is "firefox")
-    // - Flatpak Firefox (app-id is "org.mozilla.firefox")
-    match app-id=r#"firefox$"# title="^Picture-in-Picture$"
+    match app-id="^zen-beta$"
+    exclude title="^Picture-in-Picture$"
+    open-maximized true
+    open-maximized-to-edges false
+    open-fullscreen false
+}
+
+// Open the Zen picture-in-picture player as floating by default.
+window-rule {
+    match app-id="^zen-beta$" title="^Picture-in-Picture$"
     open-floating true
 }
 

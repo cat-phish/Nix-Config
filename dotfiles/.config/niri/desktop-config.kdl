@@ -95,7 +95,7 @@ spawn-sh-at-startup "~/.config/niri/scripts/arrange-columns.sh org-mode dev.duxl
 // Named Workspace Rules
 // main monitor
 window-rule {
-  match at-startup=true app-id=r#"firefox$"#
+  match at-startup=true app-id="^zen-beta$"
   exclude title="^Picture-in-Picture$"
   open-on-workspace "browser"
 }

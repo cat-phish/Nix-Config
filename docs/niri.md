@@ -57,8 +57,9 @@ wherever it happened to open, usually to the right of FUTO Notes.
 
 ## Window rules
 
-- Regular Firefox windows open as maximized columns with niri's gaps and panel visible. At
-  startup they go to the `browser` workspace. Picture-in-Picture opens floating.
+- Zen (the default browser) launches at startup on the `browser` workspace.
+  Regular Zen windows always open as maximized columns with niri's gaps and panel
+  visible. Picture-in-Picture opens floating.
 - The desktop's portrait outputs use full-width tiled columns. Their startup helper also
   expands narrow columns already there or moved there, including when a whole workspace
   changes outputs. This prevents niri from carrying a half-width column over from the
