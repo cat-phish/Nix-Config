@@ -19,6 +19,33 @@
     exec chromium --ozone-platform=wayland --user-data-dir="$profile" --no-first-run \
       --app=https://code.rockhopper-paradise.ts.net:8444/
   '';
+  # Mod+Z / numen "prompt paste": paste a project's next-step prompt from the dev dashboard
+  # into the AI prompt on the middle monitor. Reads the dashboard API instead of clicking its
+  # Copy prompt button, so it works without hovering (voice, Home Assistant). docs/niri.md.
+  pastePrompt = pkgs.writeShellApplication {
+    name = "paste-prompt";
+    # niri, vicinae, notify-send and dotoolc come from the session PATH.
+    runtimeInputs = [pkgs.curl pkgs.jq pkgs.wl-clipboard];
+    text = ''
+      json=$(curl -sf -m 5 https://code.rockhopper-paradise.ts.net:8444/api/status) || {
+        notify-send paste-prompt "Dev dashboard unreachable"
+        exit 1
+      }
+      mapfile -t names < <(jq -r --arg n "''${1:-}" \
+        '.projects[] | select((.stage.prompt // "") != "" and ($n == "" or .name == $n)) | .name' <<<"$json")
+      case ''${#names[@]} in
+        0) notify-send paste-prompt "No next prompt''${1:+ for $1}"; exit 1 ;;
+        1) name=''${names[0]} ;;
+        *) name=$(printf '%s\n' "''${names[@]}" | vicinae dmenu -p "Paste prompt for...") || exit 0
+           [ -n "$name" ] || exit 0 ;;
+      esac
+      jq -r --arg n "$name" '.projects[] | select(.name == $n) | .stage.prompt' <<<"$json" | wl-copy -n
+      # DP-1 is the desktop's middle monitor; on other machines this fails and the paste
+      # goes to the focused window.
+      niri msg action focus-monitor DP-1 2>/dev/null || true
+      echo "key ctrl+shift+v" | dotoolc
+    '';
+  };
 in {
   # niri + DMS (Dux Shell) desktop layer, shared by Fedora and NixOS.
   # niri and dms themselves come from dnf/COPR on Fedora and from configuration.nix on NixOS.
@@ -46,6 +73,8 @@ in {
   };
 
   config = {
+    home.packages = [pastePrompt];
+
     # Fedora: niri (Fedora repo), dms + greeter + calendar from the Dux Labs COPR. duxlabs/dms
     # pulls in duxlabs/dux-repo (greeter, calendar, quickshell) as a COPR dependency.
     # On NixOS these come from configuration.nix and this is ignored.

@@ -67,6 +67,24 @@ App-ids are matched case-insensitively. Emacs's app-id is `emacs` (lowercase), a
 pass `Emacs`, so with exact matching the script never found the Emacs window and Emacs was left
 wherever it happened to open, usually to the right of FUTO Notes.
 
+## Paste the dev dashboard prompt
+
+`Mod+Z` (one-handed) or the numen phrase "prompt paste" runs `paste-prompt`
+(`modules/home/desktop-niri.nix`). It reads the next-step prompts from the dev
+dashboard's `/api/status`, the same text its Copy prompt button copies, so it works
+without hovering over the button. That matters for voice and, later, Home Assistant.
+
+- One project has a prompt: it uses that one.
+- Several have one: Vicinae opens a picker (`vicinae dmenu`).
+- None, or the dashboard is unreachable: a notification, nothing pasted.
+
+It copies the prompt with `wl-copy`, focuses the middle monitor (`DP-1`) and sends
+Ctrl+Shift+V through `dotoolc`, which pastes plain text in the terminal running
+herdr. It does not press Enter, so you can check the prompt first.
+`paste-prompt <project>` skips the picker, for callers such as Home Assistant that
+can't use it. Reading the dashboard API instead of clicking the button also avoids
+the stale `.plans/next.md` problem: projects live on the code VM, not this machine.
+
 ## Window rules
 
 - Zen (the default browser) launches at startup on the `browser` workspace.
