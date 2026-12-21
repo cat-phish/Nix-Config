@@ -75,14 +75,19 @@ dashboard's `/api/status`, the same text its Copy prompt button copies, so it wo
 without hovering over the button. That matters for voice and, later, Home Assistant.
 
 - One project has a prompt: it uses that one.
-- Several have one: Vicinae opens a picker (`vicinae dmenu`).
+- Several have one: Vicinae opens a numbered picker (`vicinae dmenu`).
 - None, or the dashboard is unreachable: a notification, nothing pasted.
 
-It copies the prompt with `wl-copy`, focuses the middle monitor (`DP-1`) and sends
-Ctrl+Shift+V through `dotoolc`, which pastes plain text in the terminal running
-herdr. It does not press Enter, so you can check the prompt first.
-`paste-prompt <project>` skips the picker, for callers such as Home Assistant that
-can't use it. Reading the dashboard API instead of clicking the button also avoids
+It copies the prompt with `wl-copy`, focuses the herdr-app window and runs
+`herdr-app do terminal.paste`, which pastes into herdr's focused terminal. It does not
+press Enter, so you can check the prompt first. An earlier version sent Ctrl+Shift+V
+through `dotoolc`, but when started from Mod+Z the Super key was still held, so herdr
+got Super+Ctrl+Shift+V and nothing was pasted. herdr's paste command needs no keys.
+`paste-prompt <project>` or `paste-prompt <N>` skips the picker, for callers such as
+Home Assistant that can't use it. N counts only projects that have a prompt, in the
+order the dashboard API returns them, and matches the picker's numbers ("prompt paste
+two" in numen). Projects hidden in the dashboard UI still count, because hiding is a
+browser-only setting the API doesn't see. Reading the dashboard API instead of clicking the button also avoids
 the stale `.plans/next.md` problem: projects live on the code VM, not this machine.
 
 ## Window rules

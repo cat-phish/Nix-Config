@@ -97,10 +97,16 @@ tab left: stick off \
 tab right: stick off \
   press ctrl+shift+l
 
-# Paste the dev dashboard's next-step prompt into the middle monitor (docs/niri.md).
+# Paste the dev dashboard's next-step prompt into herdr (docs/niri.md).
 # Not "paste prompt": "paste" is already a phrase in control.phrases.
 prompt paste: stick off \
   run paste-prompt >/dev/null &
+prompt paste one: stick off \
+  run paste-prompt 1 >/dev/null &
+prompt paste two: stick off \
+  run paste-prompt 2 >/dev/null &
+prompt paste three: stick off \
+  run paste-prompt 3 >/dev/null &
 
 # herdr-app agents and spaces (docs/herdr.md). Sent to the app's command
 # socket, so they work even when another window has focus.
