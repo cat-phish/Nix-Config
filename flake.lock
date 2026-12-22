@@ -159,11 +159,11 @@
     "emacs-config": {
       "flake": false,
       "locked": {
-        "lastModified": 1795215880,
-        "narHash": "sha256-RayHa3k/J39DOywlxTVkkRCghIu8gYo8E2ounBoFfss=",
+        "lastModified": 1797927181,
+        "narHash": "sha256-/kln8RaV3wPiJjg+CU9bXVnAnUg3wNTWvSJwHqyCH9w=",
         "owner": "cat-phish",
         "repo": "Emacs",
-        "rev": "4f38acdf9225ec6059edc0a75dab8be35b856901",
+        "rev": "770e8a6b5b0d11748b8575956d53fda78f42b7b7",
         "type": "github"
       },
       "original": {
