@@ -64,6 +64,10 @@ in {
         codex
         herdr-desktop
       ])
+    # herdr-app's Files/nvim mods; installed into the app by .scripts/herdr-setup
+    # (docs/herdr.md). Keep it here: the installed copy runs against these
+    # store paths.
+    ++ [(pkgs.callPackage ../../pkgs/herdr-nvim.nix {})]
     ++ (with pkgs; [
       aspell
       antigravity-cli
@@ -183,11 +187,19 @@ in {
     ".config/herdr-app/themes".source =
       config.lib.file.mkOutOfStoreSymlink
       "${config.home.homeDirectory}/.nix/dotfiles/.config/herdr-app/themes";
-    # The window layout (a clone of the shipped "main"): agents list above
-    # spaces.
+    # The window layout (a clone of the shipped "main"): spaces list above
+    # agents, agents drawn by the agents-dnd mod.
     ".config/herdr-app/layouts/main-copy.json".source =
       config.lib.file.mkOutOfStoreSymlink
       "${config.home.homeDirectory}/.nix/dotfiles/.config/herdr-app/layouts/main-copy.json";
+    # Clone of the shipped agents mod with drag-to-reorder for pinned agents
+    # (used by main-copy). Only our two files; herdr-app writes the rest.
+    ".config/herdr-app/mods/agents-dnd/main.js".source =
+      config.lib.file.mkOutOfStoreSymlink
+      "${config.home.homeDirectory}/.nix/dotfiles/.config/herdr-app/mods/agents-dnd/main.js";
+    ".config/herdr-app/mods/agents-dnd/mod.json".source =
+      config.lib.file.mkOutOfStoreSymlink
+      "${config.home.homeDirectory}/.nix/dotfiles/.config/herdr-app/mods/agents-dnd/mod.json";
     ".clang-format" = {
       source = ../../dotfiles/.clang-format;
     };

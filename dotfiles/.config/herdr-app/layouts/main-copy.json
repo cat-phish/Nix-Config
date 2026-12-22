@@ -26,10 +26,10 @@
           "type": "column",
           "children": [
             {
-              "id": "agents",
+              "id": "spaces",
               "type": "block",
               "content": {
-                "mod": "agents"
+                "mod": "spaces"
               },
               "size": {
                 "weight": 1
@@ -37,10 +37,10 @@
               "min": 90
             },
             {
-              "id": "spaces",
+              "id": "agents",
               "type": "block",
               "content": {
-                "mod": "spaces"
+                "mod": "agents-dnd"
               },
               "size": {
                 "weight": 1

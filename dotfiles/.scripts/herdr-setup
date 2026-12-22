@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Bring this machine's herdr-app window in line with ~/.nix (docs/herdr.md):
+#   1. show the tracked main-copy layout (the layout choice is stored per machine);
+#   2. install or upgrade herdr-nvim's mods from the Nix-pinned bundle.
+# Safe to run again; run it after a switch that bumps pkgs/herdr-nvim.nix.
+set -euo pipefail
+
+if ! herdr-app status >/dev/null 2>&1; then
+  echo "herdr-setup: open herdr-app first; these steps act on the open window." >&2
+  exit 1
+fi
+
+echo "herdr-setup: showing layout main-copy"
+herdr-app do layout.switch '{"name":"main-copy"}' >/dev/null
+
+# herdr-nvim comes from home.packages (pkgs/herdr-nvim.nix). app-install copies
+# its bundle to ~/.local/share/herdr-nvim/app, adds the two mods and its keys,
+# and sets up the shown layout; on main-copy that edits the tracked file, so
+# check `git diff` in ~/.nix afterwards.
+bundle=$(dirname "$(dirname "$(readlink -f "$(command -v herdr-nvim)")")")
+echo "herdr-setup: installing $(basename "$bundle")"
+# app-install writes into the files it copies, and Nix store files are
+# read-only, so run it from a writable copy of the bundle.
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+cp -r --no-preserve=mode "$bundle/." "$work"
+chmod +x "$work"/bin/*
+# The installer saves keys.json (and could save the layout) as a plain file,
+# which breaks the Home Manager link to ~/.nix. Remember the links and put
+# them back afterwards; what it added is shown and dropped (its keys are
+# Super combos that niri takes anyway; Ctrl+Shift+E/O/R do the same).
+home=${HERDR_APP_HOME:-$HOME/.config/herdr-app}
+declare -A links
+for f in keys.json settings.json layouts/main-copy.json; do
+  [ -L "$home/$f" ] && links[$f]=$(readlink "$home/$f")
+done
+"$work/bin/herdr-nvim" app-install
+for f in "${!links[@]}"; do
+  [ -L "$home/$f" ] && continue
+  echo "herdr-setup: herdr-nvim replaced $f; restoring the link (dropped changes below)"
+  diff <(jq -S . "${links[$f]}") <(jq -S . "$home/$f") || true
+  ln -sfn "${links[$f]}" "$home/$f"
+done

@@ -583,6 +583,10 @@ fpath+=("$HOME/.nix-profile/share/zsh/site-functions")
 autoload -U compinit && compinit
 zinit cdreplay -q
 
+if command -v wf >/dev/null; then
+  source <(wf completion zsh)
+fi
+
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
