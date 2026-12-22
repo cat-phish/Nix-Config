@@ -118,6 +118,12 @@ next step planned for one model/effort is easy to start in a session left on ano
   it shows the suggested models as a reminder instead. A suggested plan mode is always
   mentioned.
 
+The urgent notifications are sent with `-t 5000`. DMS keeps critical popups on screen
+until you dismiss them (`notificationTimeoutCritical` defaults to 0), but it honors an
+app's own timeout. When that timeout runs out it hides only the popup, so after 5 seconds
+the warning is still in the notification center. They stay critical, so they still play
+the critical sound and get through Do Not Disturb.
+
 These are internal Claude Code files, not an API. If a Claude Code update moves them,
 the check quietly falls back to the reminder.
 

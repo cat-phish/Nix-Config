@@ -68,7 +68,7 @@ herdr=$(niri msg --json windows | jq -r 'first(.[] | select(.app_id == "herdr-ap
 niri msg action focus-window --id "$herdr"
 herdr-app "do" terminal.paste >/dev/null
 if [ -n "$agent_project" ] && [ "$agent_project" != "$name" ]; then
-  notify-send -u critical "Pasted $name's prompt" "The focused agent is working in $agent_project."
+  notify-send -u critical -t 5000 "Pasted $name's prompt" "The focused agent is working in $agent_project."
 fi
 
 # Model check. The dashboard suggests "<harness>: <model> · <effort>" lines. For Claude Code,
@@ -98,7 +98,7 @@ if [ -n "$running" ]; then
   want_effort=$([ "$want_model" != "$want" ] && echo "${want##* · }" || true)
   if [ "$(slug <<<"$run_model")" != "$(slug <<<"$want_model")" ] ||
      { [ -n "$want_effort" ] && [ -n "${run_effort:-}" ] && [ "$want_effort" != "$run_effort" ]; }; then
-    notify-send -u critical "Check model for $name" \
+    notify-send -u critical -t 5000 "Check model for $name" \
       "Running: $run_model${run_effort:+ · $run_effort}
 Suggested: $want${plan:+
 $plan}"
