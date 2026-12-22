@@ -20,39 +20,13 @@
       --app=https://code.rockhopper-paradise.ts.net:8444/
   '';
   # Mod+Z / numen "prompt paste": paste a project's next-step prompt from the dev dashboard
-  # into the focused herdr terminal. Reads the dashboard API instead of clicking its
-  # Copy prompt button, so it works without hovering (voice, Home Assistant). docs/niri.md.
+  # into the focused herdr terminal, picking the focused agent's project and warning when
+  # its model or effort differs from the suggested one. docs/niri.md.
   pastePrompt = pkgs.writeShellApplication {
     name = "paste-prompt";
-    # niri, vicinae, notify-send and herdr-app come from the session PATH.
-    runtimeInputs = [pkgs.curl pkgs.jq pkgs.wl-clipboard];
-    text = ''
-      json=$(curl -sf -m 5 --retry 2 https://code.rockhopper-paradise.ts.net:8444/api/status) || {
-        notify-send paste-prompt "Dev dashboard unreachable"
-        exit 1
-      }
-      # Argument: a project name, or N = the Nth project with a prompt, in dashboard order.
-      mapfile -t names < <(jq -r --arg n "''${1:-}" '
-        [.projects[] | select((.stage.prompt // "") != "") | .name]
-        | if ($n | test("^[0-9]+$")) then .[($n | tonumber) - 1:($n | tonumber)]
-          elif $n != "" then map(select(. == $n)) else . end
-        | .[]' <<<"$json")
-      case ''${#names[@]} in
-        0) notify-send paste-prompt "No next prompt''${1:+ for $1}"; exit 1 ;;
-        1) name=''${names[0]} ;;
-        *) name=$(for i in "''${!names[@]}"; do echo "$((i + 1)) ''${names[i]}"; done |
-             vicinae dmenu -p "Paste prompt for...") || exit 0
-           name=''${name#* }
-           [ -n "$name" ] || exit 0 ;;
-      esac
-      jq -r --arg n "$name" '.projects[] | select(.name == $n) | .stage.prompt' <<<"$json" | wl-copy -n
-      # Paste through herdr's own command instead of a fake Ctrl+Shift+V: from Mod+Z, the
-      # physical Super key is still held, so the keystroke arrived as Super+Ctrl+Shift+V.
-      herdr=$(niri msg --json windows | jq -r 'first(.[] | select(.app_id == "herdr-app") | .id) // empty')
-      [ -n "$herdr" ] || { notify-send paste-prompt "Prompt copied, but no herdr window is open"; exit 1; }
-      niri msg action focus-window --id "$herdr"
-      herdr-app "do" terminal.paste >/dev/null
-    '';
+    # niri, vicinae, notify-send, herdr-app and hc come from the session PATH.
+    runtimeInputs = [pkgs.curl pkgs.jq pkgs.wl-clipboard pkgs.findutils pkgs.gnused];
+    text = builtins.readFile ../../dotfiles/.config/niri/scripts/paste-prompt.sh;
   };
 in {
   # niri + DMS (Dux Shell) desktop layer, shared by Fedora and NixOS.

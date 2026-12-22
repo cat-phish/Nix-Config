@@ -70,12 +70,23 @@ wherever it happened to open, usually to the right of FUTO Notes.
 ## Paste the dev dashboard prompt
 
 `Mod+Z` (one-handed) or the numen phrase "prompt paste" runs `paste-prompt`
-(`modules/home/desktop-niri.nix`). It reads the next-step prompts from the dev
+(script in `dotfiles/.config/niri/scripts/paste-prompt.sh`, packaged in
+`modules/home/desktop-niri.nix`). It reads the next-step prompts from the dev
 dashboard's `/api/status`, the same text its Copy prompt button copies, so it works
 without hovering over the button. That matters for voice and, later, Home Assistant.
 
-- One project has a prompt: it uses that one.
-- Several have one: Vicinae opens a numbered picker (`vicinae dmenu`).
+Which prompt:
+
+- The project the focused herdr agent is working in, if it has a prompt. herdr-app's
+  focused pane (`herdr-app status`, `herdr-app ls`) gives the terminal, `hc get` gives
+  its working directory, and the deepest folder named like a dashboard project wins
+  (so `.../rifferr/src` is `rifferr`). This works for spaces on another machine
+  (`code`), because hc reports the remote directory. It doesn't work for a local
+  terminal where you typed `ssh code`: hc only sees the local `ssh` process, so it
+  falls through to the rules below. Open remote work as a herdr space on the machine
+  instead.
+- Otherwise, if one project has a prompt, that one. If several do, Vicinae opens a
+  numbered picker (`vicinae dmenu`).
 - None, or the dashboard is unreachable: a notification, nothing pasted.
 
 It copies the prompt with `wl-copy`, focuses the herdr-app window and runs
@@ -83,12 +94,32 @@ It copies the prompt with `wl-copy`, focuses the herdr-app window and runs
 press Enter, so you can check the prompt first. An earlier version sent Ctrl+Shift+V
 through `dotoolc`, but when started from Mod+Z the Super key was still held, so herdr
 got Super+Ctrl+Shift+V and nothing was pasted. herdr's paste command needs no keys.
-`paste-prompt <project>` or `paste-prompt <N>` skips the picker, for callers such as
-Home Assistant that can't use it. N counts only projects that have a prompt, in the
-order the dashboard API returns them, and matches the picker's numbers ("prompt paste
-two" in numen). Projects hidden in the dashboard UI still count, because hiding is a
-browser-only setting the API doesn't see. Reading the dashboard API instead of clicking the button also avoids
-the stale `.plans/next.md` problem: projects live on the code VM, not this machine.
+`paste-prompt <project>` or `paste-prompt <N>` skips the picker and the focused-agent
+match, for callers such as Home Assistant that can't use the picker. N counts only
+projects that have a prompt, in the order the dashboard API returns them, and matches the
+picker's numbers ("prompt paste two" in numen). Projects hidden in the dashboard UI still
+count, because hiding is a browser-only setting the API doesn't see. Reading the dashboard
+API instead of clicking the button also avoids the stale `.plans/next.md` problem:
+projects live on the code VM, not this machine.
+
+After pasting it checks the agent against the dashboard's suggestion, because a
+next step planned for one model/effort is easy to start in a session left on another:
+
+- If the focused agent is in a different project than the prompt's (it fell back to
+  the only prompt or you picked another), an urgent notification says so.
+- For Claude Code, `~/.claude/sessions/<pid>.json` (pid of the terminal's foreground
+  process) names the session, and the last reply in its transcript
+  (`~/.claude/projects/*/<session>.jsonl`) has `message.model` and `effort`. On another
+  machine these are read with `hc exec --on <machine>`. If the model (compared without
+  the `claude-` prefix, date suffix or `[1m]`) or effort differs from the dashboard's
+  `Claude Code: <model> · <effort>` line, an urgent notification shows both. A
+  `/model` or `/effort` change takes effect in this check only after the next reply.
+- If it can't tell (another harness, an `ssh` terminal, a session with no reply yet),
+  it shows the suggested models as a reminder instead. A suggested plan mode is always
+  mentioned.
+
+These are internal Claude Code files, not an API. If a Claude Code update moves them,
+the check quietly falls back to the reminder.
 
 ## Window rules
 

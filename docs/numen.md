@@ -84,7 +84,7 @@ Sleep mode loads `~/.config/numen/sleep.phrases`, which is generated at build ti
 `dotfiles/.config/numen/sleep-filler.words` plus every word in the phrase files, so random
 speech doesn't wake it.
 
-**Dev dashboard prompt** (`environment.phrases`): "prompt paste" runs `paste-prompt` ("prompt paste one/two/three" picks by number), which pastes the next-step prompt into herdr, like Mod+Z. It is not "paste prompt" because "paste" is already a phrase. See `docs/niri.md`.
+**Dev dashboard prompt** (`environment.phrases`): "prompt paste" runs `paste-prompt` ("prompt paste one/two/three" picks by number), which pastes the next-step prompt into herdr, like Mod+Z: the focused agent's project when it has one, with a notification if the agent's model or effort differs from the suggested one. It is not "paste prompt" because "paste" is already a phrase. See `docs/niri.md`.
 
 **herdr-app** (`environment.phrases`): "agent up/down" and "space up/down" switch herdr-app agents and spaces through `herdr-app do`, so they work without focusing the app. See `docs/herdr.md`.
 
